@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-11-12a · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-11-26a · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -517,7 +517,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-11-12a</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-11-26a</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -9498,7 +9498,7 @@ class Component extends DCLogic {
   componentDidMount(){
     sbRestoreSession();
     // default ตัวกรองวันที่ (หน้าจ่ายงาน + บันทึกการจ่ายงาน) = เดือนปัจจุบัน กันงานเก่าล้นหน้า และกันเข้าใจผิดว่างานหาย
-    try{const _bk=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const _ym=_bk.slice(0,7);const _y=+_ym.slice(0,4),_m=+_ym.slice(5,7);const _last=new Date(_y,_m,0).getDate();const _from=_ym+'-01';const _to=_ym+'-'+String(_last).padStart(2,'0');this.setState({jobDateFrom:_from,jobDateTo:_to,orderDateFrom:_from,orderDateTo:_to});}catch(e){}
+    try{const _bk=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const _ym=_bk.slice(0,7);const _y=+_ym.slice(0,4),_m=+_ym.slice(5,7);const _last=new Date(_y,_m,0).getDate();const _from=_ym+'-01';const _to=_ym+'-'+String(_last).padStart(2,'0');this.setState({jobDateFrom:_from,jobDateTo:'@today',orderDateFrom:_from,orderDateTo:_to});/* บันทึกการจ่ายงาน: ถึงวันที่ = วันนี้ (ตามเวลาไทย เลื่อนเองเมื่อข้ามวัน) จนกว่าผู้ใช้จะเปลี่ยน */}catch(e){}
     if(SB_SESSION){ this._initSession(); }
     else{ /* v2: ไม่มี session ที่ใช้ได้ → ล้าง auth เก่า บังคับ login ใหม่ */ try{localStorage.removeItem('fleet_auth_v1');}catch(e){} if(this.state.auth){this.setState({auth:null});} this.loadCloudMeta(); }
     try{if(this.state.auth)localStorage.setItem('lf_returning_v1','1');}catch(e){}
@@ -16865,7 +16865,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     }
     // ---- JOBS renderVals ----
     out.jobSearch=S.jobSearch;out.onJobSearch=(e)=>this.setState({jobSearch:e.target.value});
-    out.jobDateFrom=S.jobDateFrom||'';out.jobDateTo=S.jobDateTo||'';
+    const _jTo=S.jobDateTo==='@today'?(()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return '';}})():(S.jobDateTo||'');out.jobDateFrom=S.jobDateFrom||'';out.jobDateTo=_jTo;
     out.onJobDateFrom=(e)=>this.setState({jobDateFrom:e.target.value});
     out.onJobDateTo=(e)=>this.setState({jobDateTo:e.target.value});
     out.onAddNewJob=this.openJobNew;
@@ -16877,7 +16877,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
         if(S.jobDpFilter!=='all'&&j.dispatchPoint!==S.jobDpFilter)return false;
         if(j.deleted||j._deleted)return false;
         if(S.jobDateFrom&&j.date<S.jobDateFrom)return false;
-        if(S.jobDateTo&&j.date>S.jobDateTo)return false;
+        if(_jTo&&j.date>_jTo)return false;
         if(jq){const hay=(j.jobNo+' '+(j.deliveryNo||'')+' '+(S.drivers.find(d=>String(d.code)===String(j.driverCode))||{name:''}).name+' '+j.truckPlate+' '+j.customer+' '+j.origin+' '+j.destination).toLowerCase();if(!hay.includes(jq))return false;}
         return true;
       }).sort((a,b)=>b.date.localeCompare(a.date)||(b.id-a.id));
