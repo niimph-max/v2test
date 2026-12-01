@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-01b · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-01c · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -522,7 +522,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-01b</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-01c</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -5289,6 +5289,16 @@
             <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">ราคาน้ำมันดีเซลอ้างอิง (บาท/ลิตร · เว้นว่างได้)</div>
             <input value="{{ rdFuelRef }}" onInput="{{ onRdFuelRef }}" placeholder="เช่น 38.00–39.99" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
           </div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e4e7ec;border-radius:10px;padding:11px 14px;margin-bottom:12px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:#344054;font-weight:600;cursor:pointer;"><input type="checkbox" checked="{{ rdUseContract }}" onChange="{{ onRdUseContract }}" style="width:16px;height:16px;"> ลูกค้ามีสัญญาหลักอยู่แล้ว — ไม่พิมพ์ตารางเงื่อนไขประเภทรถ / ค่ารอ / น้ำหนัก-ประกัน</label>
+          <sc-if value="{{ rdUseContract }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap;">
+              <span style="font-size:12.5px;color:#667085;">อ้างอิงสัญญา (เว้นว่างได้)</span>
+              <input value="{{ rdContractRef }}" onInput="{{ onRdContractRef }}" placeholder="เช่น สัญญาจ้างขนส่ง ลงวันที่ 1 ม.ค. 2569" style="flex:1;min-width:220px;padding:8px 11px;border:1px solid #d0d5dd;border-radius:8px;font-family:inherit;font-size:13.5px;color:#1d2b3a;box-sizing:border-box;">
+            </div>
+            <div style="font-size:12px;color:#98a2b3;margin-top:6px;">หมายเหตุในใบจะเขียนว่า "เงื่อนไขอื่นเป็นไปตามสัญญาหลัก" แทน · ติ๊กไว้แล้ว ครั้งหน้าเลือกลูกค้ารายนี้จะติ๊กให้เอง</div>
+          </sc-if>
         </div>
         <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">เงื่อนไขเพิ่มเติม (1 บรรทัด = 1 ข้อในหมายเหตุ · เว้นว่างได้)</div>
         <textarea value="{{ rdTerms }}" onInput="{{ onRdTerms }}" rows="3" placeholder="เช่น ราคานี้สำหรับปริมาณงานไม่น้อยกว่า 20 เที่ยว/เดือน" style="width:100%;padding:10px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;resize:vertical;margin-bottom:12px;"></textarea>
@@ -14386,7 +14396,8 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     this.setState({rqDraft:{...q,id:'',no:this._rqNextNo(d),date:d,effFrom:'',status:'draft',note:(q.no?('คัดลอกจาก '+q.no):''),lines:(q.lines||[]).map(l=>({...l})),by:'',at:''},rqFormOpen:true,rqErr:''});this.scrollMain();};
   rqCancelForm=()=>this.setState({rqFormOpen:false,rqErr:''});
   rqPickCustomer=(id)=>{const c=(this.state.customers||[]).find(x=>String(x.id)===String(id));if(!c)return;
-    this.setState(s=>({rqDraft:{...(s.rqDraft||{}),customerId:String(c.id),customerCode:String(c.code||''),customer:String(c.name||''),contact:String(c.contact||''),phone:String(c.phone||''),address:String(c.address||''),taxId:String(c.taxId||''),branch:String(c.branch||'')},rqErr:''}));};
+    const _prev=this._rqLive().find(x=>(x.customerId&&String(x.customerId)===String(c.id))||(c.code&&x.customerCode===String(c.code)));
+    this.setState(s=>({rqDraft:{...(s.rqDraft||{}),useContract:!!(_prev&&_prev.useContract),contractRef:String((_prev&&_prev.contractRef)||''),customerId:String(c.id),customerCode:String(c.code||''),customer:String(c.name||''),contact:String(c.contact||''),phone:String(c.phone||''),address:String(c.address||''),taxId:String(c.taxId||''),branch:String(c.branch||'')},rqErr:''}));};
   _rqClean(d){
     const a=this.state.auth||{};const who=a.name||a.u||'—';
     return {id:d.id||('RQ'+Date.now()),no:String(d.no||'').trim(),date:String(d.date||this._ltToday()).slice(0,10),
@@ -14396,7 +14407,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
       contact:String(d.contact||'').trim(),phone:String(d.phone||'').trim(),address:String(d.address||'').trim(),taxId:String(d.taxId||'').trim(),branch:String(d.branch||'').trim(),
       lines:(d.lines||[]).filter(l=>this._rqLineFilled(l)).map(l=>({origin:String(l.origin||'').trim(),destination:String(l.destination||'').trim(),truckType:String(l.truckType||'').trim(),
         price:String(this._qNum(l.price)||''),unit:(l.unit==='ton'?'ton':'trip'),remark:String(l.remark||'').trim()})),
-      payTerms:String(d.payTerms||'').trim(),fuelRef:String(d.fuelRef||'').trim(),terms:String(d.terms||'').trim(),note:String(d.note||'').trim(),
+      payTerms:String(d.payTerms||'').trim(),fuelRef:String(d.fuelRef||'').trim(),useContract:!!d.useContract,contractRef:String(d.contractRef||'').trim(),terms:String(d.terms||'').trim(),note:String(d.note||'').trim(),
       signer:String(d.signer||'').trim(),signerTitle:String(d.signerTitle||'').trim(),
       by:d.by||who,at:new Date().toISOString(),deleted:false};
   }
@@ -14435,11 +14446,12 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     const basisTxt=anyTon&&anyTrip?'ราคาต่อเที่ยว / ต่อตัน ตามที่ระบุในแต่ละรายการ':(anyTon?'ราคาต่อตัน':'ราคาต่อเที่ยว');
     const notes=[basisTxt+' ยืนราคา '+vd+' วันนับจากวันที่ออก (ถึง '+td(until)+')'+(q.effFrom?(' · ราคามีผลตั้งแต่ '+td(q.effFrom)):''),
       'ค่าขนส่งดังกล่าวไม่รวมค่าขนลงสินค้า ณ ปลายทาง',
-      'น้ำหนักบรรทุกและวงเงินประกันสินค้าเป็นไปตามประเภทรถในตารางด้านบน และต้องไม่เกินพิกัดตามกฎหมาย',
-      'รอขึ้นและลงสินค้าฟรีรวม 6 ชั่วโมง/เที่ยว เกินจากนี้คิดค่ารอทุก 6 ชั่วโมงเต็มตามตารางด้านบน (เศษไม่ถึง 6 ชั่วโมงไม่คิด)',
+      ...(q.useContract?[]:['น้ำหนักบรรทุกและวงเงินประกันสินค้าเป็นไปตามประเภทรถในตารางด้านบน และต้องไม่เกินพิกัดตามกฎหมาย',
+      'รอขึ้นและลงสินค้าฟรีรวม 6 ชั่วโมง/เที่ยว เกินจากนี้คิดค่ารอทุก 6 ชั่วโมงเต็มตามตารางด้านบน (เศษไม่ถึง 6 ชั่วโมงไม่คิด)']),
       'ค่าบริการขนส่งไม่มีภาษีมูลค่าเพิ่ม · ลูกค้านิติบุคคลหักภาษี ณ ที่จ่าย 1%']
       .concat(q.fuelRef?['ราคานี้เสนอ ณ ช่วงราคาน้ำมันดีเซล '+q.fuelRef+' บาท/ลิตร หากราคาน้ำมันเปลี่ยนแปลงออกนอกช่วงนี้ บริษัทฯ ขอสงวนสิทธิ์ปรับราคาตามความเหมาะสม']:[])
-      .concat(String(q.terms||'').split(/\n+/).map(x=>x.trim()).filter(Boolean));
+      .concat(String(q.terms||'').split(/\n+/).map(x=>x.trim()).filter(Boolean))
+      .concat(q.useContract?['เงื่อนไขอื่นนอกเหนือจากราคาในใบเสนอราคานี้ เป็นไปตาม'+(q.contractRef?(q.contractRef):'สัญญาหลักระหว่างบริษัทฯ กับลูกค้า')+' ทุกประการ']:[]);
     const custLines=[(q.customerCode?(q.customerCode+' '):'')+(q.customer||'-')+(q.branch?(' ('+q.branch+')'):'')];
     const css='@page{size:A4;margin:0;}*{box-sizing:border-box;}body{margin:0;font-family:Sarabun,sans-serif;color:#201e1d;font-size:13px;line-height:1.45;}.page{width:210mm;min-height:297mm;padding:12mm 13mm 10mm;position:relative;}'
       +'.hd{display:flex;gap:16px;align-items:center;border-bottom:2px solid #c67139;padding-bottom:10px;margin-bottom:10px;}.hd img{height:48px;}.hd .nm{font-size:17px;font-weight:700;}.hd .sm{font-size:11.5px;color:#4a4540;}'
@@ -14456,8 +14468,8 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
       +'<div class="box2"><div class="box"><div class="h">เรียน (ลูกค้า)</div><b>'+esc(custLines[0])+'</b>'+(q.address?'<div>'+esc(q.address)+'</div>':'')+(q.taxId?'<div>เลขประจำตัวผู้เสียภาษี '+esc(q.taxId)+'</div>':'')+'</div>'
       +'<div class="box"><div class="h">ผู้ติดต่อ</div><div>'+esc(q.contact||'-')+'</div><div>โทร / อีเมล '+esc(q.phone||'-')+'</div><div>จำนวน '+lines.length+' รายการ</div></div></div>'
       +'<table><thead><tr><th class="c" style="width:34px">ลำดับ</th><th>ต้นทาง</th><th>ปลายทาง</th><th style="width:92px">ประเภทรถ</th><th class="n" style="width:92px">ราคา (บาท)</th><th class="c" style="width:52px">ต่อ</th><th style="width:130px">หมายเหตุ</th></tr></thead><tbody>'+rows+'</tbody></table>'
-      +'<table class="rules"><thead><tr><th>เงื่อนไขตามประเภทรถ</th><th class="n">น้ำหนักบรรทุกสูงสุด/เที่ยว</th><th class="n">วงเงินประกันสินค้า/เที่ยว</th><th class="n">ค่าใช้จ่ายเพิ่ม*</th></tr></thead><tbody>'+rules+'</tbody></table>'
-      +'<div class="fn">* คิดต่อจุดขึ้น/ลงสินค้าที่เพิ่ม · ค่ารอคิดทุก 6 ชั่วโมงเต็มที่รอเกินเวลาฟรี</div>'
+      +(q.useContract?'':('<table class="rules"><thead><tr><th>เงื่อนไขตามประเภทรถ</th><th class="n">น้ำหนักบรรทุกสูงสุด/เที่ยว</th><th class="n">วงเงินประกันสินค้า/เที่ยว</th><th class="n">ค่าใช้จ่ายเพิ่ม*</th></tr></thead><tbody>'+rules+'</tbody></table>'
+      +'<div class="fn">* คิดต่อจุดขึ้น/ลงสินค้าที่เพิ่ม · ค่ารอคิดทุก 6 ชั่วโมงเต็มที่รอเกินเวลาฟรี</div>'))
       +'<div class="box pay"><div class="h">การชำระเงิน</div><div>'+esc(q.payTerms||'ชำระตามรอบวางบิล')+'</div><div>โอนเข้าบัญชี '+esc(QUOTE_BANK)+'</div></div>'
       +'<b>หมายเหตุ</b><ol>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'
       +'<div class="sg"><div>ขอแสดงความนับถือ<div class="ln"></div>('+esc(q.signer||QUOTE_SIGNER.name)+')<br>'+esc(q.signerTitle||QUOTE_SIGNER.title)+' · ผู้เสนอราคา</div><div>ลูกค้ายืนยันรับราคาและเงื่อนไข<div class="ln"></div>(................................................)<br>วันที่ ____ / ____ / ______</div></div>'
@@ -17860,7 +17872,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
         out.rqFormTitle=(_rd.id?'แก้ไขใบเสนอราคา ':'ออกใบเสนอราคาใหม่ ')+(_rd.no?('('+_rd.no+')'):'');
         out.rdNo=_rd.no||'';out.rdDate=_rd.date||'';out.rdValidDays=_rd.validDays||'';out.rdEffFrom=_rd.effFrom||'';out.rdStatus=_rd.status||'draft';
         out.rdCustPick='';out.rdCustomer=_rd.customer||'';out.rdContact=_rd.contact||'';out.rdPhone=_rd.phone||'';
-        out.rdPayTerms=_rd.payTerms||'';out.rdFuelRef=_rd.fuelRef||'';out.rdTerms=_rd.terms||'';out.rdNote=_rd.note||'';
+        out.rdUseContract=!!_rd.useContract;out.rdContractRef=_rd.contractRef||'';out.onRdUseContract=(e)=>this.rqSetDraft('useContract',!!e.target.checked);out.onRdContractRef=(e)=>this.rqSetDraft('contractRef',e.target.value);out.rdPayTerms=_rd.payTerms||'';out.rdFuelRef=_rd.fuelRef||'';out.rdTerms=_rd.terms||'';out.rdNote=_rd.note||'';
         out.rdSigner=_rd.signer||'';out.rdSignerTitle=_rd.signerTitle||'';
         const _sd=(k)=>(e)=>this.rqSetDraft(k,e.target.value);
         out.onRdNo=_sd('no');out.onRdDate=_sd('date');out.onRdValidDays=_sd('validDays');out.onRdEffFrom=_sd('effFrom');out.onRdStatus=_sd('status');
