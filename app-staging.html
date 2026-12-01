@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-01a · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-01b · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -257,6 +257,11 @@
         <span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">📥</span>รับงาน</span>
         <span style="{{ navOrdersBadge }}">{{ orderPendingCount }}</span>
       </button>
+      <sc-if value="{{ canRateQuotes }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ onGoRateQuotes }}" style="{{ navRqStyle }}">
+        <span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">🧾</span>ใบเสนอราคา</span>
+      </button>
+      </sc-if>
       <button onClick="{{ onGoJobs }}" style="{{ navJobsStyle }}">
         <span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">📋</span>การจ่ายงาน</span>
         <span style="{{ navJobsBadge }}">{{ jobTotalCount }}</span>
@@ -517,7 +522,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-01a</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-01b</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -5177,6 +5182,188 @@
       </sc-for>
     </div>
     </sc-if>
+    <!-- ===== ใบเสนอราคาลูกค้าประจำ (หลายเส้นทาง / เรทประจำ) v.2026-12-01b ===== -->
+    <sc-if value="{{ isRateQuotes }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:26px 30px 60px;max-width:1080px;">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px;">
+        <div>
+          <div style="font-size:22px;font-weight:800;color:#16263a;">🧾 ใบเสนอราคา (ลูกค้าประจำ)</div>
+          <div style="font-size:13px;color:#667085;margin-top:3px;">เสนออัตราค่าขนส่งหลายเส้นทาง / เรทประจำ · ใบเสนอราคางานจากเว็บยังอยู่ที่หน้ารับงานเหมือนเดิม</div>
+        </div>
+        <button onClick="{{ onRqNew }}" style="padding:10px 18px;background:#2f6fb0;color:#fff;border:none;border-radius:9px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;">＋ ออกใบเสนอราคาใหม่</button>
+      </div>
+
+      <sc-if value="{{ rqFormOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:20px;margin-bottom:20px;">
+        <div style="font-size:15px;font-weight:700;color:#16263a;margin-bottom:14px;">{{ rqFormTitle }}</div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px;">
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">เลขที่</div>
+            <input value="{{ rdNo }}" onInput="{{ onRdNo }}" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
+          </div>
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">วันที่ออก</div>
+            <input type="date" value="{{ rdDate }}" onInput="{{ onRdDate }}" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
+          </div>
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">ยืนราคา (วัน)</div>
+            <input value="{{ rdValidDays }}" onInput="{{ onRdValidDays }}" placeholder="30" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
+          </div>
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">ราคามีผลตั้งแต่ (เว้นว่างได้)</div>
+            <input type="date" value="{{ rdEffFrom }}" onInput="{{ onRdEffFrom }}" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
+          </div>
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">สถานะ</div>
+            <select value="{{ rdStatus }}" onChange="{{ onRdStatus }}" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;background:#fff;box-sizing:border-box;">
+              <option value="draft">ร่าง</option>
+              <option value="sent">ส่งลูกค้าแล้ว</option>
+              <option value="accepted">ลูกค้าตกลง</option>
+              <option value="rejected">ลูกค้าไม่ตกลง</option>
+              <option value="void">ยกเลิก</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px;">
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">เลือกลูกค้าจากทะเบียน (เลือกแล้วเติมให้)</div>
+            <select value="{{ rdCustPick }}" onChange="{{ onRdCustPick }}" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;background:#fff;box-sizing:border-box;">
+              <option value="">— เลือก / หรือพิมพ์เองด้านขวา —</option>
+              <sc-for list="{{ rqCustOpts }}" as="o" hint-placeholder-count="3">
+                <option value="{{ o.value }}">{{ o.label }}</option>
+              </sc-for>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">ชื่อลูกค้า</div>
+            <input value="{{ rdCustomer }}" onInput="{{ onRdCustomer }}" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
+          </div>
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">ผู้ติดต่อ</div>
+            <input value="{{ rdContact }}" onInput="{{ onRdContact }}" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
+          </div>
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">โทร / อีเมล</div>
+            <input value="{{ rdPhone }}" onInput="{{ onRdPhone }}" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
+          </div>
+        </div>
+
+        <div style="font-size:13px;font-weight:700;color:#16263a;margin-bottom:8px;">เส้นทางและราคา <span style="font-weight:400;color:#98a2b3;font-size:12px;">{{ rqLineCountText }}</span></div>
+        <div style="overflow-x:auto;margin-bottom:10px;">
+          <div style="min-width:860px;">
+            <div style="display:grid;grid-template-columns:34px 1.1fr 1.4fr 130px 110px 100px 1fr 34px;gap:6px;font-size:11.5px;color:#667085;font-weight:700;padding:0 0 5px;">
+              <div style="text-align:center;">#</div><div>ต้นทาง</div><div>ปลายทาง</div><div>ประเภทรถ</div><div style="text-align:right;">ราคา (บาท)</div><div>คิดต่อ</div><div>หมายเหตุ</div><div></div>
+            </div>
+            <sc-for list="{{ rqLines }}" as="l" hint-placeholder-count="2">
+              <div style="display:grid;grid-template-columns:34px 1.1fr 1.4fr 130px 110px 100px 1fr 34px;gap:6px;align-items:center;margin-bottom:6px;">
+                <div style="text-align:center;font-size:12.5px;color:#98a2b3;font-weight:700;">{{ l.num }}</div>
+                <input value="{{ l.origin }}" onInput="{{ l.onOrigin }}" placeholder="เช่น การ์เดียน ระยอง" style="width:100%;padding:8px 10px;border:1px solid #d0d5dd;border-radius:8px;font-family:inherit;font-size:13.5px;color:#1d2b3a;box-sizing:border-box;">
+                <input value="{{ l.destination }}" onInput="{{ l.onDest }}" placeholder="เช่น อ.เมือง ระนอง" style="width:100%;padding:8px 10px;border:1px solid #d0d5dd;border-radius:8px;font-family:inherit;font-size:13.5px;color:#1d2b3a;box-sizing:border-box;">
+                <select value="{{ l.truckType }}" onChange="{{ l.onTruck }}" style="width:100%;padding:8px 8px;border:1px solid #d0d5dd;border-radius:8px;font-family:inherit;font-size:13.5px;color:#1d2b3a;background:#fff;box-sizing:border-box;">
+                  <option value="">— เลือก —</option>
+                  <option value="รถหกล้อ">รถหกล้อ</option>
+                  <option value="รถสิบล้อ">รถสิบล้อ</option>
+                  <option value="รถเทรลเลอร์">รถเทรลเลอร์</option>
+                </select>
+                <input value="{{ l.price }}" onInput="{{ l.onPrice }}" placeholder="0.00" style="width:100%;padding:8px 10px;border:1px solid #2f6fb0;border-radius:8px;font-family:inherit;font-size:13.5px;font-weight:700;color:#1d2b3a;text-align:right;box-sizing:border-box;">
+                <select value="{{ l.unit }}" onChange="{{ l.onUnit }}" style="width:100%;padding:8px 8px;border:1px solid #d0d5dd;border-radius:8px;font-family:inherit;font-size:13.5px;color:#1d2b3a;background:#fff;box-sizing:border-box;">
+                  <option value="trip">ต่อเที่ยว</option>
+                  <option value="ton">ต่อตัน</option>
+                </select>
+                <input value="{{ l.remark }}" onInput="{{ l.onRemark }}" placeholder="เช่น ขั้นต่ำ 20 ตัน" style="width:100%;padding:8px 10px;border:1px solid #d0d5dd;border-radius:8px;font-family:inherit;font-size:13px;color:#1d2b3a;box-sizing:border-box;">
+                <button onClick="{{ l.onDel }}" title="ลบบรรทัดนี้" style="width:32px;height:34px;background:#fff;color:#b42318;border:1px solid #fecdca;border-radius:8px;font-size:14px;cursor:pointer;">✕</button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <button onClick="{{ onRqAddLine }}" style="padding:7px 14px;background:#eef5fc;color:#2f6fb0;border:1px dashed #9cc0e6;border-radius:8px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:16px;">＋ เพิ่มเส้นทาง (ต้นทาง/ประเภทรถ/หน่วย ตามบรรทัดบน)</button>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px;">
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">เงื่อนไขการชำระเงิน</div>
+            <input value="{{ rdPayTerms }}" onInput="{{ onRdPayTerms }}" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
+          </div>
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">ราคาน้ำมันดีเซลอ้างอิง (บาท/ลิตร · เว้นว่างได้)</div>
+            <input value="{{ rdFuelRef }}" onInput="{{ onRdFuelRef }}" placeholder="เช่น 38.00–39.99" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
+          </div>
+        </div>
+        <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">เงื่อนไขเพิ่มเติม (1 บรรทัด = 1 ข้อในหมายเหตุ · เว้นว่างได้)</div>
+        <textarea value="{{ rdTerms }}" onInput="{{ onRdTerms }}" rows="3" placeholder="เช่น ราคานี้สำหรับปริมาณงานไม่น้อยกว่า 20 เที่ยว/เดือน" style="width:100%;padding:10px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;resize:vertical;margin-bottom:12px;"></textarea>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px;">
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">ผู้เสนอราคา (ลงนาม)</div>
+            <input value="{{ rdSigner }}" onInput="{{ onRdSigner }}" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
+          </div>
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">ตำแหน่ง</div>
+            <input value="{{ rdSignerTitle }}" onInput="{{ onRdSignerTitle }}" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
+          </div>
+          <div>
+            <div style="font-size:12px;color:#667085;font-weight:600;margin-bottom:4px;">หมายเหตุภายใน (ไม่พิมพ์)</div>
+            <input value="{{ rdNote }}" onInput="{{ onRdNote }}" placeholder="เช่น ปรับราคาประจำปี 2570" style="width:100%;padding:9px 12px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
+          </div>
+        </div>
+
+        <div style="display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;">
+          <button onClick="{{ onRqCancel }}" style="padding:9px 16px;background:#fff;color:#475467;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;">ยกเลิก</button>
+          <button onClick="{{ onRqPreview }}" style="padding:9px 16px;background:#fff;color:#16263a;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;">👁 ดูตัวอย่าง</button>
+          <button onClick="{{ onRqSave }}" style="padding:9px 20px;background:#fff;color:#067647;border:1px solid #abefc6;border-radius:9px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;">บันทึก</button>
+          <button onClick="{{ onRqSavePrint }}" style="padding:9px 20px;background:#067647;color:#fff;border:none;border-radius:9px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;">บันทึก + พิมพ์</button>
+        </div>
+        <sc-if value="{{ rqErr }}" hint-placeholder-val="{{ false }}"><div style="margin-top:10px;background:#fef3f2;color:#b42318;border:1px solid #fecdca;border-radius:9px;padding:9px 13px;font-size:13px;">{{ rqErr }}</div></sc-if>
+      </div>
+      </sc-if>
+
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px;">
+        <input value="{{ rqQ }}" onInput="{{ onRqQ }}" placeholder="ค้นหา เลขที่ / ลูกค้า / ต้นทาง / ปลายทาง" style="flex:1;min-width:230px;padding:10px 13px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
+        <select value="{{ rqStatusF }}" onChange="{{ onRqStatusF }}" style="min-width:160px;padding:10px 13px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:14px;color:#1d2b3a;background:#fff;box-sizing:border-box;">
+          <option value="all">ทุกสถานะ</option>
+          <option value="draft">ร่าง</option>
+          <option value="sent">ส่งลูกค้าแล้ว</option>
+          <option value="accepted">ลูกค้าตกลง</option>
+          <option value="rejected">ลูกค้าไม่ตกลง</option>
+          <option value="void">ยกเลิก</option>
+        </select>
+      </div>
+
+      <div style="font-size:13px;color:#667085;margin-bottom:10px;">{{ rqCountText }}</div>
+
+      <sc-if value="{{ rqEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#fff;border:1px dashed #e4e7ec;border-radius:14px;padding:36px;text-align:center;color:#98a2b3;font-size:14px;">ยังไม่มีใบเสนอราคาในทะเบียน — กด “＋ ออกใบเสนอราคาใหม่”</div>
+      </sc-if>
+
+      <sc-for list="{{ rqRows }}" as="r" hint-placeholder-count="2">
+        <div style="{{ r.cardStyle }}">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:7px;">
+            <span style="font-size:15px;font-weight:800;color:#16263a;">{{ r.no }}</span>
+            <span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span>
+            <sc-if value="{{ r.expired }}" hint-placeholder-val="{{ false }}"><span style="{{ r.expiredStyle }}">หมดอายุยืนราคา</span></sc-if>
+            <span style="font-size:12.5px;color:#667085;">{{ r.dateText }}</span>
+            <span style="margin-left:auto;display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+              <button onClick="{{ r.onPrint }}" style="padding:5px 12px;background:#16263a;color:#fff;border:none;border-radius:7px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">🖨 พิมพ์</button>
+              <button onClick="{{ r.onEdit }}" style="padding:5px 12px;background:#fff;color:#2f6fb0;border:1px solid #d3e0f7;border-radius:7px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">แก้ไข</button>
+              <button onClick="{{ r.onCopy }}" title="ใช้เป็นต้นแบบใบใหม่ เช่น ปรับราคาประจำปี" style="padding:5px 12px;background:#fff;color:#475467;border:1px solid #d0d5dd;border-radius:7px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">คัดลอกเป็นใบใหม่</button>
+              <select value="{{ r.status }}" onChange="{{ r.onStatus }}" style="padding:5px 8px;border:1px solid #d0d5dd;border-radius:7px;font-family:inherit;font-size:12px;color:#344054;background:#fff;">
+                <option value="draft">ร่าง</option>
+                <option value="sent">ส่งลูกค้าแล้ว</option>
+                <option value="accepted">ลูกค้าตกลง</option>
+                <option value="rejected">ลูกค้าไม่ตกลง</option>
+                <option value="void">ยกเลิก</option>
+              </select>
+            </span>
+          </div>
+          <div style="font-size:14.5px;color:#1d2b3a;font-weight:600;">{{ r.custText }}</div>
+          <div style="font-size:13px;color:#475467;margin-top:3px;">{{ r.routeText }}</div>
+          <div style="font-size:12.5px;color:#667085;margin-top:3px;">{{ r.detailText }}</div>
+          <div style="font-size:11.5px;color:#98a2b3;margin-top:6px;">{{ r.byText }}</div>
+        </div>
+      </sc-for>
+    </div>
+    </sc-if>
     <!-- ===== เงินเดือน ===== -->
     <sc-if value="{{ isPayroll }}" hint-placeholder-val="{{ false }}">
     <div style="padding:26px 30px 60px;">
@@ -9459,7 +9646,7 @@ function sbInsertEvent(ev){try{return sbUpsert('events','company_id,id',[{compan
 function sbSaveUsers(list){try{return sbUpsert('events','company_id,id',[{company_id:COMPANY_ID,id:'__appusers__',data:{list:list||[]}}]).catch(function(){});}catch(e){}}
 function sbSaveCompany(co){try{return sbUpsert('events','company_id,id',[{company_id:COMPANY_ID,id:'__company__',data:co||{}}]).catch(function(){});}catch(e){}}
 async function sbGetMeta(){
-  const q='?company_id=eq.'+encodeURIComponent(COMPANY_ID)+'&id=in.(%22__appusers__%22,%22__company__%22,%22__fleets__%22,%22__dpoints__%22,%22__periodlock__%22,%22__purged_jobs__%22,%22__news__%22,%22__drvchk__%22,%22__letters__%22,%22__fuelcr__%22,%22__kv_subMonthDeducts__%22,%22__kv_subMonthMeta__%22,%22__kv_driverPayAdds__%22,%22__kv_driverPayDeducts__%22,%22__kv_driverPayMeta__%22,%22__kv_fixedOverrides__%22,%22__kv_blInvMeta__%22,%22__kv_woApPosted__%22)&select=id,data';
+  const q='?company_id=eq.'+encodeURIComponent(COMPANY_ID)+'&id=in.(%22__appusers__%22,%22__company__%22,%22__fleets__%22,%22__dpoints__%22,%22__periodlock__%22,%22__purged_jobs__%22,%22__news__%22,%22__drvchk__%22,%22__letters__%22,%22__ratequotes__%22,%22__fuelcr__%22,%22__kv_subMonthDeducts__%22,%22__kv_subMonthMeta__%22,%22__kv_driverPayAdds__%22,%22__kv_driverPayDeducts__%22,%22__kv_driverPayMeta__%22,%22__kv_fixedOverrides__%22,%22__kv_blInvMeta__%22,%22__kv_woApPosted__%22)&select=id,data';
   const res=await fetch(SB_REST+'/events'+q,{headers:SB_HEADERS});
   if(!res||!res.ok)throw new Error('sbGetMeta http '+(res?res.status:'?'));
   const rows=await res.json();
@@ -9496,7 +9683,7 @@ const INSPECT_DRIVER=['วัดแอลกอฮอล์ = 0.00','พัก�
 const INSPECT_CUST=['สวม PPE ครบ (หมวก/รองเท้าเซฟตี้)','เสื้อสะท้อนแสง','ผ้าใบคลุมสินค้า / สายรัด'];
 
 class Component extends DCLogic {
-  state={truckFleetFilter:'all',fuelCr:(()=>{try{const s=localStorage.getItem('fuelCr_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),fcPreview:null,fcErr:'',fcBusy:false,fcFrom:'',fcTo:'',fcPostDate:'',fcIncPosted:false,shPreview:null,shErr:'',shBusy:false,shFrom:'',shTo:'',shIncPosted:false,letters:(()=>{try{const s=localStorage.getItem('letters_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),ltDraft:null,payroll:[],prLoaded:false,prMonth:'',prEdit:'',prDirty:false,prErr:'',ltFormOpen:false,ltErr:'',ltQ:'',ltYear:'all',drvChk:(()=>{try{const s=localStorage.getItem('drvChk_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),news:(()=>{try{const s=localStorage.getItem('news_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),periodLock:(()=>{try{const s=localStorage.getItem('periodLock_v1');if(s){const o=JSON.parse(s);if(o&&typeof o==='object')return o;}}catch(e){}return {months:[],reqs:[]};})(),jobs:(()=>{try{const j=localStorage.getItem('jobReg_v1');if(j){const a=JSON.parse(j);if(Array.isArray(a))return a.map(normJob);}}catch(e){}return [];})(),orders:(()=>{try{const o=localStorage.getItem('orderReg_v1');if(o){const a=JSON.parse(o);if(Array.isArray(a))return a.map(normOrder);}}catch(e){}return [];})(),customers:(()=>{try{const c=localStorage.getItem('customerReg_v1');if(c){const a=JSON.parse(c);if(Array.isArray(a))return a.map(normCustomer);}}catch(e){}return [];})(),origins:(()=>{try{const g=localStorage.getItem('originReg_v1');if(g){const a=JSON.parse(g);if(Array.isArray(a))return a.map(normOrigin);}}catch(e){}return [];})(),auth:(()=>{try{return JSON.parse(localStorage.getItem('fleet_auth_v1')||'null');}catch(e){return null;}})(),loginUser:'',loginPin:'',loginError:'',loginReturning:(()=>{try{return !!localStorage.getItem('lf_returning_v1')||!!localStorage.getItem('fleet_auth_v1');}catch(e){return false;}})(),companyUnlocked:(()=>{try{return !!localStorage.getItem('lf_company_ok_v1')||!!localStorage.getItem('lf_returning_v1')||!!localStorage.getItem('fleet_auth_v1');}catch(e){return false;}})(),companyCodeInput:'',companyGateError:'',companyLoginCode:(()=>{try{return localStorage.getItem('lf_login_code_v1')||'';}catch(e){return '';}})(),usersLoading:(()=>{try{return (JSON.parse(localStorage.getItem('fleet_users_v1')||'[]')).length===0;}catch(e){return true;}})(),usersLoadFailed:false,appUsers:(()=>{try{return JSON.parse(localStorage.getItem('fleet_users_v1')||'[]');}catch(e){return [];}})(),userDraft:null,issueText:'',issueSent:false,drivers:(()=>{try{const s=JSON.parse(localStorage.getItem('driverReg_v2'));if(Array.isArray(s)&&s.length)return s.map(normDriver);}catch(e){}return [];})(),view:'list',selectedCode:null,search:'',fleet:'all',statusFilter:'all',draft:null,isNew:false,editingCode:null,formError:'',sidebarOpen:true,historyFormOpen:false,historyDraft:null,maintFormOpen:false,maintDraft:null,section:'dashboard',inspections:(()=>{try{return JSON.parse(localStorage.getItem('inspectReg_v1')||'[]');}catch(e){return [];}})(),inspectView:'list',inspectDraft:null,inspectTab:'veh',inspectSearch:'',inspectFilterDate:'',inspectFilterStatus:'all',tireTruck:'',tireDept:'',tireTab:'patch',tirePatches:(()=>{try{return JSON.parse(localStorage.getItem('tirePatch_v1')||'[]');}catch(e){return [];}})(),tirePatchDraft:null,tirePatchError:'',tireMoves:(()=>{try{return JSON.parse(localStorage.getItem('tireMove_v1')||'[]');}catch(e){return [];}})(),tireMoveDraft:null,tireMoveError:'',trucks:(()=>{try{const s=JSON.parse(localStorage.getItem('truckReg_v1'));if(Array.isArray(s)&&s.length)return s.map(normTruck);}catch(e){}return [];})(),truckView:'list',truckViewMode:'card',truckSelectedId:null,truckSearch:'',truckDeptFilter:'all',truckStatusFilter:'all',truckDraft:null,truckIsNew:false,truckFormError:'',syncStatus:'idle',jobs:[],jobView:'list',jobSearch:'',jobDateFrom:new Date().toISOString().slice(0,10),jobDateTo:new Date().toISOString().slice(0,10),jobDpFilter:'all',jobDraft:null,jobIsNew:false,jobFormError:'',jobQrVisible:false,jobQrImgUrl:'',jobQrText:'',savedJobQrVisible:false,savedJobQrImgUrl:'',savedJobQrText:'',savedJobNo:'',pinUnlocked:false,pinModalOpen:false,pinInput:'',pinError:'',qrBaseUrl:'',effView:'monthly',settleModalOpen:false,settleDraft:null,effSettleStatus:'all',effSettleTruck:'all',effMonth:new Date().toISOString().slice(0,7),effTruckFilter:'',driverSort:{col:'',dir:'asc'},truckSort:{col:'',dir:'asc'},truckSortKeys:[],orders:[],customers:[],origins:[],hiddenCustomers:[],hiddenOrigins:[],jobAddingCustomer:false,jobAddingOrigin:false,orderAddingOrigin:false,selectedOrderIds:[],orderDateFrom:'',orderDateTo:'',dispatchers:[],fleets:[],dpoints:[],jobAddingDispatcher:false,importOpen:false,importText:'',importPreview:null,importError:'',jobEditDetails:false,jobShowExpenses:false,jobShowTracking:false,orderView:'list',orderDraft:null,orderIsNew:false,orderFormError:'',orderSearch:'',orderStatusFilter:'pending',orderAddingCustomer:false,office:(()=>{try{const s=JSON.parse(localStorage.getItem('officeReg_v1'));if(Array.isArray(s)&&s.length)return s.map(normOffice);}catch(e){}return [];})(),officeView:'list',officeSelectedCode:null,officeSearch:'',officeDept:'all',officeDraft:null,officeIsNew:false,officeFormError:'',officeTab:'info',officeHistFormOpen:false,officeHistDraft:null,officeLeaveFormOpen:false,oleaveDraft:null,driverTab:'info',dleaveDraft:null,truckTab:'info',histRepDraft:null,histRepError:'',histRepFM:'',histRepFT:'all',histRepSearch:'',officeHistError:'',oleaveError:'',ohistFM:'',ohistFT:'all',ohistSearch:'',oleaveFM:'',oleaveFT:'all',oleaveSearch:'',orepTab:'leave',officeDepts:(()=>{try{const s=JSON.parse(localStorage.getItem('officeDepts_v1'));return Array.isArray(s)&&s.length?s:OFFICE_DEPTS.slice();}catch(e){return OFFICE_DEPTS.slice();}})(),company:(()=>{try{var c=JSON.parse(localStorage.getItem('companyProfile_v1'));if(c&&c.name&&(!c._cid||c._cid===COMPANY_ID))return c;}catch(e){}return {name:'',recipients:[{name:'',email:''},{name:'',email:''},{name:'',email:''}]};})(),leaveDraft:null,leaveError:'',leaveFilterMonth:'',leaveFilterType:'all',leaveSearch:'',odoDraft:null,maintRecDraft:null,maintRecError:'',maintFilterMonth:'',maintFilterType:'all',maintSearch:'',acDraft:null,acError:'',acFilterMonth:'',acFilterStatus:'all',acSearch:'',dailyFrom:'',dailyTo:'',dailyCopied:false};
+  state={truckFleetFilter:'all',fuelCr:(()=>{try{const s=localStorage.getItem('fuelCr_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),fcPreview:null,fcErr:'',fcBusy:false,fcFrom:'',fcTo:'',fcPostDate:'',fcIncPosted:false,shPreview:null,shErr:'',shBusy:false,shFrom:'',shTo:'',shIncPosted:false,letters:(()=>{try{const s=localStorage.getItem('letters_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),ltDraft:null,rateQuotes:(()=>{try{const s=localStorage.getItem('rateQuotes_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),rqDraft:null,rqFormOpen:false,rqErr:'',rqQ:'',rqStatusF:'all',payroll:[],prLoaded:false,prMonth:'',prEdit:'',prDirty:false,prErr:'',ltFormOpen:false,ltErr:'',ltQ:'',ltYear:'all',drvChk:(()=>{try{const s=localStorage.getItem('drvChk_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),news:(()=>{try{const s=localStorage.getItem('news_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),periodLock:(()=>{try{const s=localStorage.getItem('periodLock_v1');if(s){const o=JSON.parse(s);if(o&&typeof o==='object')return o;}}catch(e){}return {months:[],reqs:[]};})(),jobs:(()=>{try{const j=localStorage.getItem('jobReg_v1');if(j){const a=JSON.parse(j);if(Array.isArray(a))return a.map(normJob);}}catch(e){}return [];})(),orders:(()=>{try{const o=localStorage.getItem('orderReg_v1');if(o){const a=JSON.parse(o);if(Array.isArray(a))return a.map(normOrder);}}catch(e){}return [];})(),customers:(()=>{try{const c=localStorage.getItem('customerReg_v1');if(c){const a=JSON.parse(c);if(Array.isArray(a))return a.map(normCustomer);}}catch(e){}return [];})(),origins:(()=>{try{const g=localStorage.getItem('originReg_v1');if(g){const a=JSON.parse(g);if(Array.isArray(a))return a.map(normOrigin);}}catch(e){}return [];})(),auth:(()=>{try{return JSON.parse(localStorage.getItem('fleet_auth_v1')||'null');}catch(e){return null;}})(),loginUser:'',loginPin:'',loginError:'',loginReturning:(()=>{try{return !!localStorage.getItem('lf_returning_v1')||!!localStorage.getItem('fleet_auth_v1');}catch(e){return false;}})(),companyUnlocked:(()=>{try{return !!localStorage.getItem('lf_company_ok_v1')||!!localStorage.getItem('lf_returning_v1')||!!localStorage.getItem('fleet_auth_v1');}catch(e){return false;}})(),companyCodeInput:'',companyGateError:'',companyLoginCode:(()=>{try{return localStorage.getItem('lf_login_code_v1')||'';}catch(e){return '';}})(),usersLoading:(()=>{try{return (JSON.parse(localStorage.getItem('fleet_users_v1')||'[]')).length===0;}catch(e){return true;}})(),usersLoadFailed:false,appUsers:(()=>{try{return JSON.parse(localStorage.getItem('fleet_users_v1')||'[]');}catch(e){return [];}})(),userDraft:null,issueText:'',issueSent:false,drivers:(()=>{try{const s=JSON.parse(localStorage.getItem('driverReg_v2'));if(Array.isArray(s)&&s.length)return s.map(normDriver);}catch(e){}return [];})(),view:'list',selectedCode:null,search:'',fleet:'all',statusFilter:'all',draft:null,isNew:false,editingCode:null,formError:'',sidebarOpen:true,historyFormOpen:false,historyDraft:null,maintFormOpen:false,maintDraft:null,section:'dashboard',inspections:(()=>{try{return JSON.parse(localStorage.getItem('inspectReg_v1')||'[]');}catch(e){return [];}})(),inspectView:'list',inspectDraft:null,inspectTab:'veh',inspectSearch:'',inspectFilterDate:'',inspectFilterStatus:'all',tireTruck:'',tireDept:'',tireTab:'patch',tirePatches:(()=>{try{return JSON.parse(localStorage.getItem('tirePatch_v1')||'[]');}catch(e){return [];}})(),tirePatchDraft:null,tirePatchError:'',tireMoves:(()=>{try{return JSON.parse(localStorage.getItem('tireMove_v1')||'[]');}catch(e){return [];}})(),tireMoveDraft:null,tireMoveError:'',trucks:(()=>{try{const s=JSON.parse(localStorage.getItem('truckReg_v1'));if(Array.isArray(s)&&s.length)return s.map(normTruck);}catch(e){}return [];})(),truckView:'list',truckViewMode:'card',truckSelectedId:null,truckSearch:'',truckDeptFilter:'all',truckStatusFilter:'all',truckDraft:null,truckIsNew:false,truckFormError:'',syncStatus:'idle',jobs:[],jobView:'list',jobSearch:'',jobDateFrom:new Date().toISOString().slice(0,10),jobDateTo:new Date().toISOString().slice(0,10),jobDpFilter:'all',jobDraft:null,jobIsNew:false,jobFormError:'',jobQrVisible:false,jobQrImgUrl:'',jobQrText:'',savedJobQrVisible:false,savedJobQrImgUrl:'',savedJobQrText:'',savedJobNo:'',pinUnlocked:false,pinModalOpen:false,pinInput:'',pinError:'',qrBaseUrl:'',effView:'monthly',settleModalOpen:false,settleDraft:null,effSettleStatus:'all',effSettleTruck:'all',effMonth:new Date().toISOString().slice(0,7),effTruckFilter:'',driverSort:{col:'',dir:'asc'},truckSort:{col:'',dir:'asc'},truckSortKeys:[],orders:[],customers:[],origins:[],hiddenCustomers:[],hiddenOrigins:[],jobAddingCustomer:false,jobAddingOrigin:false,orderAddingOrigin:false,selectedOrderIds:[],orderDateFrom:'',orderDateTo:'',dispatchers:[],fleets:[],dpoints:[],jobAddingDispatcher:false,importOpen:false,importText:'',importPreview:null,importError:'',jobEditDetails:false,jobShowExpenses:false,jobShowTracking:false,orderView:'list',orderDraft:null,orderIsNew:false,orderFormError:'',orderSearch:'',orderStatusFilter:'pending',orderAddingCustomer:false,office:(()=>{try{const s=JSON.parse(localStorage.getItem('officeReg_v1'));if(Array.isArray(s)&&s.length)return s.map(normOffice);}catch(e){}return [];})(),officeView:'list',officeSelectedCode:null,officeSearch:'',officeDept:'all',officeDraft:null,officeIsNew:false,officeFormError:'',officeTab:'info',officeHistFormOpen:false,officeHistDraft:null,officeLeaveFormOpen:false,oleaveDraft:null,driverTab:'info',dleaveDraft:null,truckTab:'info',histRepDraft:null,histRepError:'',histRepFM:'',histRepFT:'all',histRepSearch:'',officeHistError:'',oleaveError:'',ohistFM:'',ohistFT:'all',ohistSearch:'',oleaveFM:'',oleaveFT:'all',oleaveSearch:'',orepTab:'leave',officeDepts:(()=>{try{const s=JSON.parse(localStorage.getItem('officeDepts_v1'));return Array.isArray(s)&&s.length?s:OFFICE_DEPTS.slice();}catch(e){return OFFICE_DEPTS.slice();}})(),company:(()=>{try{var c=JSON.parse(localStorage.getItem('companyProfile_v1'));if(c&&c.name&&(!c._cid||c._cid===COMPANY_ID))return c;}catch(e){}return {name:'',recipients:[{name:'',email:''},{name:'',email:''},{name:'',email:''}]};})(),leaveDraft:null,leaveError:'',leaveFilterMonth:'',leaveFilterType:'all',leaveSearch:'',odoDraft:null,maintRecDraft:null,maintRecError:'',maintFilterMonth:'',maintFilterType:'all',maintSearch:'',acDraft:null,acError:'',acFilterMonth:'',acFilterStatus:'all',acSearch:'',dailyFrom:'',dailyTo:'',dailyCopied:false};
 
   componentWillUnmount(){if(this._gpsSim)clearInterval(this._gpsSim);window.removeEventListener('beforeunload',this._beforeUnload);if(this._wheelGuard)window.removeEventListener('wheel',this._wheelGuard);if(this._pollTimer)clearInterval(this._pollTimer);if(this._fullTimer)clearInterval(this._fullTimer);if(this._flushTimer)clearInterval(this._flushTimer);if(this._visHandler)document.removeEventListener('visibilitychange',this._visHandler);}
   componentDidMount(){
@@ -9637,7 +9824,7 @@ class Component extends DCLogic {
       try{this._purgedApply(meta.__purged_jobs__&&meta.__purged_jobs__.ids);}catch(e){}
       try{this._newsApplyCloud(meta.__news__);}catch(e){}
       try{this._hrApplyCloud(meta.__drvchk__);}catch(e){}
-      try{this._ltApplyCloud(meta.__letters__);}catch(e){}
+      try{this._ltApplyCloud(meta.__letters__);}catch(e){}try{this._rqApplyCloud(meta.__ratequotes__);}catch(e){}
       try{this._fcApplyCloud(meta.__fuelcr__);}catch(e){}
       if(cloudUsers){
         // คลาวด์เป็นแหล่งจริงของบัญชีผู้ใช้ (admin จัดการ) — sync ลงเครื่องนี้
@@ -9874,7 +10061,7 @@ class Component extends DCLogic {
       tireMoves:S.tireMoves,inspections:S.inspections,
       workOrders:(S.workOrders!==undefined?S.workOrders:this._getWO()),
       company:S.company,fleets:S.fleets,dispatchers:S.dispatchers,dpoints:S.dpoints,
-      news:S.news,letters:S.letters,payroll:(S.prLoaded&&Array.isArray(S.payroll)&&S.payroll.length)?S.payroll:undefined,drvChk:S.drvChk,fuelCr:S.fuelCr,periodLock:S.periodLock,
+      news:S.news,letters:S.letters,rateQuotes:S.rateQuotes,payroll:(S.prLoaded&&Array.isArray(S.payroll)&&S.payroll.length)?S.payroll:undefined,drvChk:S.drvChk,fuelCr:S.fuelCr,periodLock:S.periodLock,
       kv:Object.keys(this._kvKeys()).reduce((o,k)=>{o[k]=S[k]||{};return o;},{})};
   }
   autoBackup(){
@@ -14151,6 +14338,133 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
       +body+'</body></html>';
     this._printHtml(html);
   };
+  // ===== ใบเสนอราคาลูกค้าประจำ — หลายเส้นทาง / เรทประจำ (v.2026-12-01b) =====
+  // เก็บในตาราง events แถว __ratequotes__ รูป {items:[...]} (ไม่ต้องรัน SQL) · สิทธิ์: admin / รับงาน (orders) / ตารางลูกค้า (customers)
+  // เลขที่ = QR-<YYMM>-<NN> แยกชุดจากใบเสนอราคางานเว็บ (QT- ออกเลขฝั่งเซิร์ฟเวอร์) · ยกเลิกแล้วเลขยังอยู่ในทะเบียน ห้ามใช้ซ้ำ
+  // ไม่ผูกกับออร์เดอร์/ใบงาน — ใบเสนอราคางานเที่ยวเดียวจากเว็บยังทำที่หน้ารับงานเหมือนเดิม
+  _rqAll(){const l=this.state.rateQuotes;return Array.isArray(l)?l:[];}
+  _rqLive(){return this._rqAll().filter(x=>x&&!x.deleted).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.no||'').localeCompare(String(a.no||'')));}
+  _rqApplyCloud(data){
+    const list=(data&&Array.isArray(data.items))?data.items:null;if(!list)return;
+    const merged=this._ltMerge(this._rqAll(),list);
+    if(JSON.stringify(merged)!==JSON.stringify(this._rqAll())){this.setState({rateQuotes:merged});try{localStorage.setItem('rateQuotes_v1',JSON.stringify(merged));}catch(e){}}
+  }
+  async _rqPush(items){
+    this.setState({rateQuotes:items});try{localStorage.setItem('rateQuotes_v1',JSON.stringify(items));}catch(e){}
+    if(!COMPANY_ID)return;
+    try{
+      let cloud=[];
+      const r=await fetch(SB_REST+'/events?company_id=eq.'+encodeURIComponent(COMPANY_ID)+'&id=eq.__ratequotes__&select=data',{headers:SB_HEADERS});
+      if(r&&r.ok){const j=await r.json();if(j&&j[0]&&j[0].data&&Array.isArray(j[0].data.items))cloud=j[0].data.items;}
+      const merged=this._ltMerge(cloud,items);
+      await sbUpsert('events','company_id,id',[{company_id:COMPANY_ID,id:'__ratequotes__',data:{items:merged}}]);
+      this.setState({rateQuotes:merged});try{localStorage.setItem('rateQuotes_v1',JSON.stringify(merged));}catch(e){}
+    }catch(e){try{console.warn('[LionFlow] ratequotes push failed',e&&e.message);}catch(_){}}
+  }
+  _rqCan(){const a=this.state.auth||{};if(a.role==='admin')return true;const s=Array.isArray(a.sections)?a.sections:[];return s.indexOf('orders')>=0||s.indexOf('customers')>=0;}
+  _rqNextNo(dateISO){
+    const d=String(dateISO||this._ltToday()).slice(0,10);const pre='QR-'+d.slice(2,4)+d.slice(5,7)+'-';let mx=0;
+    this._rqAll().forEach(x=>{const n=String((x&&x.no)||'').trim();if(n.indexOf(pre)!==0)return;mx=Math.max(mx,parseInt(n.slice(pre.length),10)||0);});
+    return pre+String(mx+1).padStart(2,'0');
+  }
+  _rqUntil(q){const days=parseInt(q&&q.validDays,10)||30;const p=String((q&&q.date)||this._ltToday()).slice(0,10).split('-').map(Number);if(p.length!==3||!p[0])return '';return new Date(Date.UTC(p[0],p[1]-1,p[2]+days)).toISOString().slice(0,10);}
+  _rqStatusLabel(s){return {draft:'ร่าง',sent:'ส่งลูกค้าแล้ว',accepted:'ลูกค้าตกลง',rejected:'ลูกค้าไม่ตกลง',void:'ยกเลิก'}[s]||'ร่าง';}
+  _rqStatusColor(s){return {draft:['#667085','#f2f4f7'],sent:['#175cd3','#eff6ff'],accepted:['#067647','#ecfdf3'],rejected:['#b54708','#fffaeb'],void:['#b42318','#fef3f2']}[s]||['#667085','#f2f4f7'];}
+  _rqBlankLine(prev){const p=prev||{};return {origin:p.origin||'',destination:'',truckType:p.truckType||'',price:'',unit:(p.unit==='ton'?'ton':'trip'),remark:''};}
+  _rqLineFilled(l){return !!(String((l&&l.destination)||'').trim()||String((l&&l.origin)||'').trim()||this._qNum(l&&l.price));}
+  rqSetDraft=(k,v)=>this.setState(s=>({rqDraft:{...(s.rqDraft||{}),[k]:v},rqErr:''}));
+  rqSetLine=(i,k,v)=>this.setState(s=>{const d=s.rqDraft||{};return {rqDraft:{...d,lines:(d.lines||[]).map((l,j)=>j===i?{...l,[k]:v}:l)},rqErr:''};});
+  rqAddLine=()=>this.setState(s=>{const d=s.rqDraft||{};const ls=d.lines||[];return {rqDraft:{...d,lines:ls.concat([this._rqBlankLine(ls[ls.length-1])])}};});
+  rqDelLine=(i)=>this.setState(s=>{const d=s.rqDraft||{};const ls=(d.lines||[]).filter((_,j)=>j!==i);return {rqDraft:{...d,lines:ls.length?ls:[this._rqBlankLine()]}};});
+  rqNew=()=>{if(!this._rqCan())return;const d=this._ltToday();const last=this._rqLive()[0]||{};
+    this.setState({rqDraft:{id:'',no:this._rqNextNo(d),date:d,validDays:'30',effFrom:'',status:'draft',customerId:'',customerCode:'',customer:'',contact:'',phone:'',address:'',taxId:'',branch:'',
+      lines:[this._rqBlankLine()],payTerms:last.payTerms||'เครดิต 30 วัน · ชำระตามรอบวางบิล',fuelRef:'',terms:'',note:'',
+      signer:last.signer||QUOTE_SIGNER.name,signerTitle:last.signerTitle||QUOTE_SIGNER.title},rqFormOpen:true,rqErr:''});this.scrollMain();};
+  rqEdit=(id)=>{const q=this._rqAll().find(x=>String(x.id)===String(id));if(!q)return;const ls=Array.isArray(q.lines)&&q.lines.length?q.lines.map(l=>({...l})):[this._rqBlankLine()];this.setState({rqDraft:{...q,lines:ls},rqFormOpen:true,rqErr:''});this.scrollMain();};
+  // คัดลอกเป็นใบใหม่ — เช่น ปรับราคาประจำปี: ลูกค้า/เส้นทาง/เงื่อนไขเดิม เลขที่+วันที่ใหม่ สถานะร่าง
+  rqCopy=(id)=>{const q=this._rqAll().find(x=>String(x.id)===String(id));if(!q)return;const d=this._ltToday();
+    this.setState({rqDraft:{...q,id:'',no:this._rqNextNo(d),date:d,effFrom:'',status:'draft',note:(q.no?('คัดลอกจาก '+q.no):''),lines:(q.lines||[]).map(l=>({...l})),by:'',at:''},rqFormOpen:true,rqErr:''});this.scrollMain();};
+  rqCancelForm=()=>this.setState({rqFormOpen:false,rqErr:''});
+  rqPickCustomer=(id)=>{const c=(this.state.customers||[]).find(x=>String(x.id)===String(id));if(!c)return;
+    this.setState(s=>({rqDraft:{...(s.rqDraft||{}),customerId:String(c.id),customerCode:String(c.code||''),customer:String(c.name||''),contact:String(c.contact||''),phone:String(c.phone||''),address:String(c.address||''),taxId:String(c.taxId||''),branch:String(c.branch||'')},rqErr:''}));};
+  _rqClean(d){
+    const a=this.state.auth||{};const who=a.name||a.u||'—';
+    return {id:d.id||('RQ'+Date.now()),no:String(d.no||'').trim(),date:String(d.date||this._ltToday()).slice(0,10),
+      validDays:String(parseInt(d.validDays,10)||30),effFrom:String(d.effFrom||'').slice(0,10),
+      status:(['draft','sent','accepted','rejected','void'].indexOf(d.status)>=0?d.status:'draft'),
+      customerId:String(d.customerId||''),customerCode:String(d.customerCode||'').trim(),customer:String(d.customer||'').trim(),
+      contact:String(d.contact||'').trim(),phone:String(d.phone||'').trim(),address:String(d.address||'').trim(),taxId:String(d.taxId||'').trim(),branch:String(d.branch||'').trim(),
+      lines:(d.lines||[]).filter(l=>this._rqLineFilled(l)).map(l=>({origin:String(l.origin||'').trim(),destination:String(l.destination||'').trim(),truckType:String(l.truckType||'').trim(),
+        price:String(this._qNum(l.price)||''),unit:(l.unit==='ton'?'ton':'trip'),remark:String(l.remark||'').trim()})),
+      payTerms:String(d.payTerms||'').trim(),fuelRef:String(d.fuelRef||'').trim(),terms:String(d.terms||'').trim(),note:String(d.note||'').trim(),
+      signer:String(d.signer||'').trim(),signerTitle:String(d.signerTitle||'').trim(),
+      by:d.by||who,at:new Date().toISOString(),deleted:false};
+  }
+  rqSave=(andPrint)=>{
+    if(!this._rqCan()){window.alert('ไม่มีสิทธิ์ออกใบเสนอราคา');return;}
+    const d=this.state.rqDraft||{};
+    if(!String(d.no||'').trim()){this.setState({rqErr:'กรุณากรอกเลขที่ใบเสนอราคา'});return;}
+    if(!String(d.customer||'').trim()){this.setState({rqErr:'กรุณาระบุชื่อลูกค้า'});return;}
+    const ls=(d.lines||[]).filter(l=>this._rqLineFilled(l));
+    if(!ls.length){this.setState({rqErr:'ใส่อย่างน้อย 1 เส้นทาง พร้อมราคา'});return;}
+    const bad=ls.findIndex(l=>!String(l.destination||'').trim()||!(this._qNum(l.price)>0));
+    if(bad>=0){this.setState({rqErr:'บรรทัดที่ '+((d.lines||[]).indexOf(ls[bad])+1)+' ยังไม่มีปลายทางหรือราคา'});return;}
+    const dup=this._rqAll().find(x=>x&&!x.deleted&&String(x.no||'').trim()===String(d.no).trim()&&String(x.id)!==String(d.id||''));
+    if(dup){this.setState({rqErr:'เลขที่ '+d.no+' ถูกใช้ไปแล้ว ('+(dup.customer||'—')+')'});return;}
+    const rec=this._rqClean(d);
+    const list=this._rqAll().filter(x=>String(x.id)!==String(rec.id)).concat([rec]);
+    this._rqPush(list);
+    this.setState({rqFormOpen:false,rqErr:''});
+    if(andPrint)this.rqPrint(rec);
+  };
+  rqSetStatus=(id,st)=>{if(!this._rqCan())return;const q=this._rqAll().find(x=>String(x.id)===String(id));if(!q||q.status===st)return;
+    if(st==='void'&&!window.confirm('ยกเลิกใบเสนอราคา '+(q.no||'')+'? (เลขที่ยังอยู่ในทะเบียน ใช้ซ้ำไม่ได้)'))return;
+    const a=this.state.auth||{};const rec={...q,status:st,statusBy:(a.name||a.u||'—'),at:new Date().toISOString()};
+    this._rqPush(this._rqAll().filter(x=>String(x.id)!==String(id)).concat([rec]));};
+  rqPreview=()=>{const d=this.state.rqDraft||{};const rec=this._rqClean(d);if(!rec.lines.length){this.setState({rqErr:'ใส่อย่างน้อย 1 เส้นทาง พร้อมราคา'});return;}this.rqPrint({...rec,status:'draft'});};
+  rqPrint=(q)=>{
+    if(!q)return;const S=this.state;
+    const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));const n2=v=>this._qFmt(v);
+    const co=S.company||{};const coName=co.name||'บริษัท สิงห์ทองทรัคทรานสปอร์ต จำกัด';const coAddr=String(co.address||co.addr||'2/5 ถ.อุไรรัตน์ ต.แก่งคอย อ.แก่งคอย จ.สระบุรี 18110').trim();const coTax=co.taxId||co.taxid||'0195542000095';const coPhone=co.phone||'036-246202';const coFax=co.fax||'036-245512';
+    const td=v=>v?this.thaiDate(v):'—';const until=this._rqUntil(q);const vd=parseInt(q.validDays,10)||30;
+    const draft=q.status==='draft';const voided=q.status==='void';
+    const lines=Array.isArray(q.lines)?q.lines:[];
+    const anyTon=lines.some(l=>l.unit==='ton');const anyTrip=lines.some(l=>l.unit!=='ton');
+    const rows=lines.map((l,i)=>'<tr><td class="c">'+(i+1)+'</td><td>'+esc(l.origin||'-')+'</td><td>'+esc(l.destination)+'</td><td>'+esc(l.truckType||'-')+'</td><td class="n"><b>'+n2(this._qNum(l.price))+'</b></td><td class="c">'+(l.unit==='ton'?'ตัน':'เที่ยว')+'</td><td class="sm2">'+esc(l.remark||'')+'</td></tr>').join('');
+    const rules=QUOTE_TRUCKS.map(t=>'<tr><td>'+t.t+'</td><td class="n">'+t.w+' ตัน</td><td class="n">'+t.ins+' บาท</td><td class="n">'+t.x+' บาท</td></tr>').join('');
+    const basisTxt=anyTon&&anyTrip?'ราคาต่อเที่ยว / ต่อตัน ตามที่ระบุในแต่ละรายการ':(anyTon?'ราคาต่อตัน':'ราคาต่อเที่ยว');
+    const notes=[basisTxt+' ยืนราคา '+vd+' วันนับจากวันที่ออก (ถึง '+td(until)+')'+(q.effFrom?(' · ราคามีผลตั้งแต่ '+td(q.effFrom)):''),
+      'ค่าขนส่งดังกล่าวไม่รวมค่าขนลงสินค้า ณ ปลายทาง',
+      'น้ำหนักบรรทุกและวงเงินประกันสินค้าเป็นไปตามประเภทรถในตารางด้านบน และต้องไม่เกินพิกัดตามกฎหมาย',
+      'รอขึ้นและลงสินค้าฟรีรวม 6 ชั่วโมง/เที่ยว เกินจากนี้คิดค่ารอทุก 6 ชั่วโมงเต็มตามตารางด้านบน (เศษไม่ถึง 6 ชั่วโมงไม่คิด)',
+      'ค่าบริการขนส่งไม่มีภาษีมูลค่าเพิ่ม · ลูกค้านิติบุคคลหักภาษี ณ ที่จ่าย 1%']
+      .concat(q.fuelRef?['ราคานี้เสนอ ณ ช่วงราคาน้ำมันดีเซล '+q.fuelRef+' บาท/ลิตร หากราคาน้ำมันเปลี่ยนแปลงออกนอกช่วงนี้ บริษัทฯ ขอสงวนสิทธิ์ปรับราคาตามความเหมาะสม']:[])
+      .concat(String(q.terms||'').split(/\n+/).map(x=>x.trim()).filter(Boolean));
+    const custLines=[(q.customerCode?(q.customerCode+' '):'')+(q.customer||'-')+(q.branch?(' ('+q.branch+')'):'')];
+    const css='@page{size:A4;margin:0;}*{box-sizing:border-box;}body{margin:0;font-family:Sarabun,sans-serif;color:#201e1d;font-size:13px;line-height:1.45;}.page{width:210mm;min-height:297mm;padding:12mm 13mm 10mm;position:relative;}'
+      +'.hd{display:flex;gap:16px;align-items:center;border-bottom:2px solid #c67139;padding-bottom:10px;margin-bottom:10px;}.hd img{height:48px;}.hd .nm{font-size:17px;font-weight:700;}.hd .sm{font-size:11.5px;color:#4a4540;}'
+      +'.tt{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px;}.tt h1{margin:0;font-size:22px;}.tt .en{font-size:11.5px;letter-spacing:.12em;color:#4a4540;}.meta{display:grid;grid-template-columns:auto auto;column-gap:10px;font-size:12.5px;}.meta span:nth-child(odd){color:#4a4540;}'
+      +'.box2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}.box{border:1px solid #d9cdb8;border-radius:8px;padding:8px 12px;}.box .h{font-weight:700;color:#8a4a22;font-size:12px;}'
+      +'table{border-collapse:collapse;width:100%;font-size:12.5px;margin-bottom:10px;}th,td{border:1px solid #c9b99c;padding:5px 7px;text-align:left;}th{background:#f5ead8;}tr{page-break-inside:avoid;}thead{display:table-header-group;}.n{text-align:right;}.c{text-align:center;}.sm2{font-size:11.5px;color:#4a4540;}.rules th{background:#fcf8f1;}.fn{font-size:11.5px;color:#4a4540;margin:-6px 0 10px;}'
+      +'.pay{margin-bottom:10px;font-size:12.5px;}ol{margin:0 0 10px;padding-left:18px;font-size:12.5px;}.sg{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px;text-align:center;font-size:12.5px;page-break-inside:avoid;}.sg .ln{width:210px;border-top:1px solid #7a7066;margin:40px auto 2px;}'
+      +'.ft{display:flex;gap:12px;align-items:center;background:#3f4a2f;color:#f5ead8;border-radius:8px;padding:8px 12px;margin-top:14px;font-size:12px;}'
+      +'.dr{position:fixed;top:40%;left:0;right:0;text-align:center;font-size:90px;color:rgba(198,113,57,.12);transform:rotate(-20deg);font-weight:800;pointer-events:none;}';
+    const html='<!doctype html><html><head><meta charset="utf-8"><title>ใบเสนอราคา '+esc(q.no||'ร่าง')+' '+esc(q.customer||'')+'</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet"><style>'+css+'</style></head><body><div class="page">'
+      +(draft?'<div class="dr">ร่าง</div>':(voided?'<div class="dr">ยกเลิก</div>':''))
+      +'<div class="hd">'+(co.logo?'<img src="'+esc(co.logo)+'">':'')+'<div><div class="nm">'+esc(coName)+'</div><div class="sm">'+esc(coAddr)+' · โทร '+esc(coPhone)+(coFax?' · โทรสาร '+esc(coFax):'')+'</div><div class="sm">เลขประจำตัวผู้เสียภาษี '+esc(coTax)+'</div></div></div>'
+      +'<div class="tt"><div><h1>ใบเสนอราคาค่าบริการขนส่ง</h1><div class="en">QUOTATION · อัตราค่าขนส่ง</div></div><div class="meta"><span>เลขที่</span><b>'+esc(q.no||'(ร่าง)')+'</b><span>วันที่</span><span>'+td(q.date)+'</span><span>ยืนราคาถึง</span><span>'+td(until)+'</span>'+(q.effFrom?'<span>ราคามีผลตั้งแต่</span><span>'+td(q.effFrom)+'</span>':'')+'</div></div>'
+      +'<div class="box2"><div class="box"><div class="h">เรียน (ลูกค้า)</div><b>'+esc(custLines[0])+'</b>'+(q.address?'<div>'+esc(q.address)+'</div>':'')+(q.taxId?'<div>เลขประจำตัวผู้เสียภาษี '+esc(q.taxId)+'</div>':'')+'</div>'
+      +'<div class="box"><div class="h">ผู้ติดต่อ</div><div>'+esc(q.contact||'-')+'</div><div>โทร / อีเมล '+esc(q.phone||'-')+'</div><div>จำนวน '+lines.length+' รายการ</div></div></div>'
+      +'<table><thead><tr><th class="c" style="width:34px">ลำดับ</th><th>ต้นทาง</th><th>ปลายทาง</th><th style="width:92px">ประเภทรถ</th><th class="n" style="width:92px">ราคา (บาท)</th><th class="c" style="width:52px">ต่อ</th><th style="width:130px">หมายเหตุ</th></tr></thead><tbody>'+rows+'</tbody></table>'
+      +'<table class="rules"><thead><tr><th>เงื่อนไขตามประเภทรถ</th><th class="n">น้ำหนักบรรทุกสูงสุด/เที่ยว</th><th class="n">วงเงินประกันสินค้า/เที่ยว</th><th class="n">ค่าใช้จ่ายเพิ่ม*</th></tr></thead><tbody>'+rules+'</tbody></table>'
+      +'<div class="fn">* คิดต่อจุดขึ้น/ลงสินค้าที่เพิ่ม · ค่ารอคิดทุก 6 ชั่วโมงเต็มที่รอเกินเวลาฟรี</div>'
+      +'<div class="box pay"><div class="h">การชำระเงิน</div><div>'+esc(q.payTerms||'ชำระตามรอบวางบิล')+'</div><div>โอนเข้าบัญชี '+esc(QUOTE_BANK)+'</div></div>'
+      +'<b>หมายเหตุ</b><ol>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'
+      +'<div class="sg"><div>ขอแสดงความนับถือ<div class="ln"></div>('+esc(q.signer||QUOTE_SIGNER.name)+')<br>'+esc(q.signerTitle||QUOTE_SIGNER.title)+' · ผู้เสนอราคา</div><div>ลูกค้ายืนยันรับราคาและเงื่อนไข<div class="ln"></div>(................................................)<br>วันที่ ____ / ____ / ______</div></div>'
+      +'<div class="ft"><div style="flex:1"><b>ยืนยันรับราคา</b><br>ลงนามแล้วส่งกลับทางอีเมลหรือ LINE · สอบถามเพิ่มเติมติดต่อฝ่ายขาย</div><div style="text-align:right">LINE @singthongtruck<br>singthongtruck.com<br>singthongtruck@outlook.com</div></div>'
+      +'</div></body></html>';
+    this._printHtml(html);
+  };
   // ===== หนังสือออก (v.2026-10-06e) =====
   // เก็บในตาราง events แถว __letters__ รูป {items:[...]} (ไม่ต้องรัน SQL) · สิทธิ์ใช้ของระบบสำนักงาน (office)
   // เลขที่ = สท.<ปี พ.ศ.>/<ลำดับ 3 หลัก> เริ่มนับใหม่ทุกปี · ยกเลิกแล้วเลขยังอยู่ในทะเบียน (ห้ามใช้เลขซ้ำ)
@@ -14675,7 +14989,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     this._kvPollT=setInterval(async()=>{
       try{
         if(!COMPANY_ID||document.hidden)return;if(typeof sbBreakerOpen==='function'&&sbBreakerOpen())return;
-        const ids=Object.keys(this._kvKeys()).map(k=>'%22__kv_'+k+'__%22').join(',')+',%22__purged_jobs__%22,%22__periodlock__%22,%22__news__%22,%22__drvchk__%22,%22__letters__%22,%22__fuelcr__%22';
+        const ids=Object.keys(this._kvKeys()).map(k=>'%22__kv_'+k+'__%22').join(',')+',%22__purged_jobs__%22,%22__periodlock__%22,%22__news__%22,%22__drvchk__%22,%22__letters__%22,%22__ratequotes__%22,%22__fuelcr__%22';
         const r=await fetch(SB_REST+'/events?company_id=eq.'+encodeURIComponent(COMPANY_ID)+'&id=in.('+ids+')&select=id,data',{headers:SB_HEADERS});
         if(!r||!r.ok)return;const rows=await r.json();const meta={};(Array.isArray(rows)?rows:[]).forEach(x=>{meta[x.id]=x.data;});
         this._kvApplyAll(meta);
@@ -14683,7 +14997,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
         try{if(meta.__periodlock__)this._plApplyCloud(meta.__periodlock__);}catch(e){}
         try{this._newsApplyCloud(meta.__news__);}catch(e){}
         try{this._hrApplyCloud(meta.__drvchk__);}catch(e){}
-        try{this._ltApplyCloud(meta.__letters__);}catch(e){}
+        try{this._ltApplyCloud(meta.__letters__);}catch(e){}try{this._rqApplyCloud(meta.__ratequotes__);}catch(e){}
         try{this._fcApplyCloud(meta.__fuelcr__);}catch(e){}
         try{if(this.state.section==='payroll'&&!this.state.prDirty)this._prFetch();}catch(e){}
       }catch(e){}
@@ -16081,7 +16395,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
           try{localStorage.setItem('lf_wo_v1',JSON.stringify(workOrders));}catch(e){}
           try{sbUpsertColl('work_orders',workOrders);}catch(e){}
           // ---- ชุดข้อมูลในตาราง events (v.2026-10-17b) ----
-          [['news','news_v1','__news__'],['letters','letters_v1','__letters__'],
+          [['news','news_v1','__news__'],['letters','letters_v1','__letters__'],['rateQuotes','rateQuotes_v1','__ratequotes__'],
            ['drvChk','drvChk_v1','__drvchk__'],['fuelCr','fuelCr_v1','__fuelcr__']].forEach(pair=>{
             const sk=pair[0],ls=pair[1],mid=pair[2];
             if(!Array.isArray(data[sk]))return;
@@ -17536,6 +17850,60 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
           chipText:String(r.ecPosted||'').trim()?'ส่งแล้ว':'ยังไม่ส่ง',
           chipStyle:String(r.ecPosted||'').trim()?this.chip('#067647','#ecfdf3'):this.chip('#b54708','#fffaeb'),
           onDelete:()=>this.shDeleteRow(r.id)}))}));}
+    // ---- ใบเสนอราคาลูกค้าประจำ (หลายเส้นทาง / เรทประจำ) ----
+    {const _rCan=this._rqCan();
+      out.canRateQuotes=_rCan;out.isRateQuotes=S.section==='ratequotes'&&_rCan;
+      out.navRqStyle='width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;margin-bottom:2px;border:none;border-radius:8px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;'+(out.isRateQuotes?'background:rgba(47,111,176,.22);color:#fff;':'background:transparent;color:#cdd7e1;');
+      out.onGoRateQuotes=()=>{this.setState({section:'ratequotes'});this.scrollMain();};
+      if(out.isRateQuotes){const _rd=S.rqDraft||{};
+        out.rqFormOpen=!!S.rqFormOpen;out.rqErr=S.rqErr||'';
+        out.rqFormTitle=(_rd.id?'แก้ไขใบเสนอราคา ':'ออกใบเสนอราคาใหม่ ')+(_rd.no?('('+_rd.no+')'):'');
+        out.rdNo=_rd.no||'';out.rdDate=_rd.date||'';out.rdValidDays=_rd.validDays||'';out.rdEffFrom=_rd.effFrom||'';out.rdStatus=_rd.status||'draft';
+        out.rdCustPick='';out.rdCustomer=_rd.customer||'';out.rdContact=_rd.contact||'';out.rdPhone=_rd.phone||'';
+        out.rdPayTerms=_rd.payTerms||'';out.rdFuelRef=_rd.fuelRef||'';out.rdTerms=_rd.terms||'';out.rdNote=_rd.note||'';
+        out.rdSigner=_rd.signer||'';out.rdSignerTitle=_rd.signerTitle||'';
+        const _sd=(k)=>(e)=>this.rqSetDraft(k,e.target.value);
+        out.onRdNo=_sd('no');out.onRdDate=_sd('date');out.onRdValidDays=_sd('validDays');out.onRdEffFrom=_sd('effFrom');out.onRdStatus=_sd('status');
+        out.onRdCustomer=_sd('customer');out.onRdContact=_sd('contact');out.onRdPhone=_sd('phone');
+        out.onRdPayTerms=_sd('payTerms');out.onRdFuelRef=_sd('fuelRef');out.onRdTerms=_sd('terms');out.onRdNote=_sd('note');
+        out.onRdSigner=_sd('signer');out.onRdSignerTitle=_sd('signerTitle');
+        out.onRdCustPick=(e)=>this.rqPickCustomer(e.target.value);
+        out.rqCustOpts=(S.customers||[]).filter(c=>c&&String(c.name||'').trim()&&c.active!==false)
+          .sort((a,b)=>String(a.code||'~').localeCompare(String(b.code||'~'))||String(a.name).localeCompare(String(b.name),'th'))
+          .map(c=>({value:String(c.id),label:(c.code?(c.code+' · '):'')+c.name}));
+        const _ls=Array.isArray(_rd.lines)?_rd.lines:[];
+        out.rqLines=_ls.map((l,i)=>{const _sl=(k)=>(e)=>this.rqSetLine(i,k,e.target.value);return {num:i+1,origin:l.origin||'',destination:l.destination||'',truckType:l.truckType||'',price:l.price||'',unit:(l.unit==='ton'?'ton':'trip'),remark:l.remark||'',
+          onOrigin:_sl('origin'),onDest:_sl('destination'),onTruck:_sl('truckType'),onPrice:_sl('price'),onUnit:_sl('unit'),onRemark:_sl('remark'),onDel:()=>this.rqDelLine(i)};});
+        const _nf=_ls.filter(l=>this._rqLineFilled(l)).length;
+        out.rqLineCountText=_nf?('· '+_nf+' รายการ'):'';
+        out.onRqAddLine=this.rqAddLine;out.onRqNew=this.rqNew;out.onRqCancel=this.rqCancelForm;out.onRqPreview=this.rqPreview;
+        out.onRqSave=()=>this.rqSave(false);out.onRqSavePrint=()=>this.rqSave(true);
+        // ทะเบียน
+        out.rqQ=S.rqQ||'';out.rqStatusF=S.rqStatusF||'all';
+        out.onRqQ=(e)=>this.setState({rqQ:e.target.value});out.onRqStatusF=(e)=>this.setState({rqStatusF:e.target.value});
+        const _rq=String(S.rqQ||'').trim().toLowerCase();const _today=this._ltToday();
+        const _rAll=this._rqLive().filter(x=>{
+          if((S.rqStatusF||'all')!=='all'&&(x.status||'draft')!==S.rqStatusF)return false;
+          if(!_rq)return true;
+          return [x.no,x.customer,x.customerCode,x.contact,x.note].concat((x.lines||[]).map(l=>(l.origin||'')+' '+(l.destination||'')+' '+(l.truckType||''))).filter(Boolean).join(' ').toLowerCase().indexOf(_rq)>=0;
+        });
+        out.rqEmpty=_rAll.length===0&&!S.rqFormOpen;
+        out.rqCountText=_rAll.length?('ทะเบียนใบเสนอราคา '+_rAll.length+' ใบ'):((_rq||(S.rqStatusF||'all')!=='all')?'ไม่พบใบเสนอราคาที่ค้นหา':'');
+        out.rqRows=_rAll.map(q=>{const st=q.status||'draft';const col=this._rqStatusColor(st);const until=this._rqUntil(q);
+          const ls=Array.isArray(q.lines)?q.lines:[];
+          const exp=(st==='sent'||st==='draft')&&until&&until<_today;
+          const rt=ls.slice(0,3).map(l=>((l.origin?(l.origin+' → '):'')+(l.destination||'')+(l.truckType?(' · '+l.truckType):'')+' · '+this._qFmt(this._qNum(l.price))+(l.unit==='ton'?'/ตัน':'/เที่ยว'))).join('  |  ')+(ls.length>3?('  |  … อีก '+(ls.length-3)+' รายการ'):'');
+          return {no:q.no||'—',status:st,statusLabel:this._rqStatusLabel(st),statusStyle:this.chip(col[0],col[1]),
+            expired:!!exp,expiredStyle:this.chip('#b42318','#fef3f2'),
+            dateText:'ออก '+this._ltThaiDate(q.date)+' · ยืนราคาถึง '+(until?this._ltThaiDate(until):'—'),
+            cardStyle:'background:#fff;border:1px solid #e4e7ec;border-left:4px solid '+col[0]+';border-radius:0 12px 12px 0;padding:14px 18px;margin-bottom:11px;'+(st==='void'?'opacity:.72;':''),
+            custText:(q.customerCode?(q.customerCode+' · '):'')+(q.customer||'—'),
+            routeText:rt||'—',
+            detailText:[ls.length+' เส้นทาง',(q.effFrom?('มีผล '+this._ltThaiDate(q.effFrom)):''),(q.payTerms||''),(q.note?('หมายเหตุ: '+q.note):'')].filter(Boolean).join(' · '),
+            byText:'ออกโดย '+(q.by||'—')+(q.statusBy?(' · เปลี่ยนสถานะโดย '+q.statusBy):''),
+            onPrint:()=>this.rqPrint(q),onEdit:()=>this.rqEdit(q.id),onCopy:()=>this.rqCopy(q.id),onStatus:(e)=>this.rqSetStatus(q.id,e.target.value)};});
+      }
+    }
     // ---- หนังสือออก ----
     {const _lCan=this._ltCan();const _ld=S.ltDraft||{};const _lco=S.company||{};
       out.canLetters=_lCan;out.isLetters=S.section==='letters'&&_lCan;
