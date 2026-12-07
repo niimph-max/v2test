@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-01d · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-07a · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -243,6 +243,7 @@
       <sc-if value="{{ canDashboard }}" hint-placeholder-val="{{ true }}">
       <button onClick="{{ onGoDashboard }}" style="{{ navDashStyle }}">
         <span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">🏠</span>ภาพรวมระบบ</span>
+        <sc-if value="{{ canJobs }}" hint-placeholder-val="{{ true }}"><span title="ใบงานวันนี้" style="{{ navDashBadge }}">{{ navDashTodayCount }}</span></sc-if>
       </button>
       </sc-if>
       <sc-if value="{{ gpsEnabled }}" hint-placeholder-val="{{ true }}">
@@ -522,7 +523,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-01d</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-07a</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -19049,6 +19050,8 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     out.navDashStyle='width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;margin-bottom:2px;border:none;border-radius:8px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;'+(S.section==='dashboard'?'background:rgba(47,111,176,.28);color:#fff;':'background:transparent;color:#cdd7e1;');
     const _today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const _jobsToday=S.jobs.filter(j=>j.date===_today).length;
+    /* ตัวเลขข้างเมนู ภาพรวมระบบ = ใบงานวันนี้ (เท่ากับการ์ด 'ใบงานวันนี้') ดูได้โดยไม่ต้องคลิก */
+    out.navDashTodayCount=_jobsToday;out.navDashBadge='font-size:12px;font-weight:700;padding:1px 8px;border-radius:11px;'+(S.section==='dashboard'?'background:rgba(255,255,255,.18);color:#fff;':(_jobsToday?'background:#175cd3;color:#fff;':'background:rgba(255,255,255,.07);color:#9fb2c4;'));
     const _ordPend=S.orders.filter(o=>o.status!=='จ่ายงานแล้ว'&&o.status!=='ยกเลิก'&&ORDER_QUOTE_STAGES.indexOf(o.status)<0&&ORDER_LOST.indexOf(o.status)<0).length;
     const _lvToday=(()=>{let c=0;drivers.forEach(d=>{(d.history||[]).forEach(h=>{if(LEAVE_TYPES.indexOf(h.type)>=0){const f=h.leaveFrom||h.date,to=h.leaveTo||h.date;if(f&&f<=_today&&_today<=(to||f))c++;}});});return c;})();
     const _kpi=[
