@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-07a · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-11a · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -523,7 +523,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-07a</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-11a</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -2941,18 +2941,10 @@
           </sc-if>
           <sc-if value="{{ blIsGir }}" hint-placeholder-val="{{ false }}">
           <div>
-            <label style="display:block;font-size:12px;color:#475467;font-weight:600;margin-bottom:5px;">ประเภทรถ (1 ใบ = 1 ประเภท)</label>
+            <label style="display:block;font-size:12px;color:#475467;font-weight:600;margin-bottom:5px;">ประเภทรถ (1 ใบ = 1 ประเภท · ใช้ตอนส่งเข้าฟอร์ม GIR)</label>
             <select value="{{ blGirType }}" onChange="{{ onBlGirType }}" style="width:100%;padding:9px 11px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;color:#1d2b3a;font-family:inherit;background:#fff;">
               <sc-for list="{{ blGirTypeOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
             </select>
-          </div>
-          <div>
-            <label style="display:block;font-size:12px;color:#475467;font-weight:600;margin-bottom:5px;">รายการในใบปะหน้า</label>
-            <input value="{{ blGirDesc }}" onInput="{{ onBlGirDesc }}" placeholder="ค่าขนส่ง LOGISTICS21" style="width:100%;padding:9px 11px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;color:#1d2b3a;font-family:inherit;">
-          </div>
-          <div>
-            <label style="display:block;font-size:12px;color:#475467;font-weight:600;margin-bottom:5px;">ผู้รับรอง (ฝ่ายบัญชี)</label>
-            <input value="{{ blSigner }}" onInput="{{ onBlSigner }}" placeholder="ชื่อผู้ลงนาม" style="width:100%;padding:9px 11px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;color:#1d2b3a;font-family:inherit;">
           </div>
           </sc-if>
         </div>
@@ -2973,20 +2965,6 @@
             <label style="display:block;font-size:12px;color:#475467;font-weight:600;margin-bottom:5px;">ผู้รับรอง (ฝ่ายบัญชี)</label>
             <input value="{{ blSigner }}" onInput="{{ onBlSigner }}" placeholder="ชื่อผู้ลงนาม" style="width:100%;padding:9px 11px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;color:#1d2b3a;font-family:inherit;">
           </div>
-          </div>
-        </sc-if>
-        <sc-if value="{{ blIsGir }}" hint-placeholder-val="{{ false }}">
-          <div style="margin-top:12px;padding:10px 13px;background:#f0f6ff;border:1px solid #c9dcf5;border-radius:9px;font-size:12.5px;color:#1e4f86;line-height:1.7;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            <div style="flex:1;min-width:240px;">📄 รูปแบบการ์เดียน: พิมพ์ได้ <b>ใบปะหน้า (ใบแจ้งหนี้ หัก ณ ที่จ่าย 1%)</b> + <b>ใบวางบิลรายละเอียด</b> (ค่าขนส่งปกติ · OW = บวกน้ำหนัก · OT = บวกอื่นๆ) — ออก 1 ใบต่อ 1 ประเภทรถ</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">
-              <input value="{{ blGirPeriod }}" onInput="{{ onBlGirPeriod }}" placeholder="วันที่ขนส่ง (ว่าง = คิดจากวันที่วิ่งจริง)" style="flex:1;min-width:200px;width:100%;padding:8px 10px;border:1px solid #c9dcf5;border-radius:8px;font-size:13px;color:#1d2b3a;font-family:inherit;background:#fff;">
-              <div style="flex:none;display:flex;align-items:center;gap:7px;padding:4px 10px;background:#fff;border:1px solid #c9dcf5;border-radius:8px;">
-                <span style="font-size:12.5px;color:#1e4f86;white-space:nowrap;">วันที่ชำระเงิน (ใบสรุป)</span>
-                <input type="date" value="{{ blGirPayDate }}" onInput="{{ onBlGirPayDate }}" title="ว่าง = ใช้วันที่เอกสาร" style="padding:4px 6px;border:1px solid #c9dcf5;border-radius:6px;font-size:13px;color:#1d2b3a;font-family:inherit;">
-              </div>
-              <input value="{{ blGirTo }}" onInput="{{ onBlGirTo }}" placeholder="ส่ง (ใบสรุป) เช่น ชื่อผู้รับ/แผนก" style="flex:1;min-width:200px;width:100%;padding:8px 10px;border:1px solid #c9dcf5;border-radius:8px;font-size:13px;color:#1d2b3a;font-family:inherit;background:#fff;">
-            </div>
-            <button onClick="{{ onBlGirSummary }}" style="padding:8px 14px;background:#fff;border:1px solid #2f6fb0;border-radius:8px;color:#2f6fb0;font-weight:700;font-size:12.5px;font-family:inherit;cursor:pointer;white-space:nowrap;">🧾 ใบสรุปวางบิลรวม (ทุกใบในช่วงวันที่)</button>
           </div>
         </sc-if>
         <div style="margin-top:12px;">
@@ -12060,8 +12038,8 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     const D=this._blDocData();if(!D)return null;
     const S=this.state;const inv=String(S.billInvNo||'').trim();
     const invDate=this._girDate(S.billDocDate||this._blToday());
-    if(this._blFmt()==='gir'){
-      const G=this._girData(D);
+    if(this._blIsGir()){
+      const G=this._girData(D,true);
       const ty=String(S.billGirType||'').trim();
       // ฟอร์ม GIR คิดแบบ 1 ใบ = 1 ประเภทรถ ถ้าเลือก 'ทุกประเภท' ไว้ จะได้ใบที่ติดป้ายผิด
       if(!GIR_BILL_TYPES[ty]){window.alert('เลือก "ประเภทรถ" ก่อนส่งเข้าฟอร์ม'+String.fromCharCode(10)+String.fromCharCode(10)+'ฟอร์มการ์เดียนออกใบละ 1 ประเภทรถ (6 ล้อ · 10 ล้อ · เทรเลอร์ · 40 GP)');return null;}
@@ -15153,7 +15131,8 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   // ===== ใบวางบิลรูปแบบการ์เดียน (GIR, ลูกค้า 30-005) =====
   // เอกสาร: ใบปะหน้า (ใบแจ้งหนี้ 1 ชุด หัก ณ ที่จ่าย 1%) + ใบวางบิลรายละเอียด (ปกติ / OW / OT) + ใบสรุปวางบิลรวม
   _blIsGir(){return GIR_CUST_CODES.indexOf(String(this.state.billCustCode||'').trim())>=0;}
-  _blFmt(){const c=String(this.state.billCustCode||'').trim();return GIR_CUST_CODES.indexOf(c)>=0?'gir':(TATA_CUST_CODES.indexOf(c)>=0?'tata':'std');}
+  /* ★ v.2026-12-11a: การ์เดียนพิมพ์แบบมาตรฐาน (ไม่มีใบปะหน้า/ใบสรุป) — ใบปะหน้าออกจากฟอร์ม GIR แทน · _blIsGir() ยังใช้กรองประเภทรถ + ส่งเข้าฟอร์ม GIR */
+  _blFmt(){const c=String(this.state.billCustCode||'').trim();return TATA_CUST_CODES.indexOf(c)>=0?'tata':'std';}
   _girCat(j){const t=(this.state.trucks||[]).find(x=>x.plate===(j&&j.truckPlate));const s=String((t&&t.truckType)||(j&&j.truckType)||'');
     if(/^06|หก/.test(s))return '6';if(/^10|สิบ/.test(s))return '10';if(/^18|^21|หัวลาก|พ่วง|เทรล/.test(s))return 'trailer';return '';}
   // สถานที่ส่งสินค้า = ชื่อร้าน + อำเภอ + จังหวัด (ผู้ใช้กำหนด 29 ก.ย.) · ชื่อร้านมีอำเภอ/จังหวัดอยู่แล้ว ไม่ต่อซ้ำ
@@ -15181,8 +15160,8 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     const w=this.jobRateBasis(j)==='trip'?1:this._billWeight(j);
     const ow=r2(w*(parseFloat(j.rateAddWeight)||0)),ot=r2(w*(parseFloat(j.rateAddOther)||0)+(parseFloat(j.rateAddTrip)||0));
     return {normal:r2(tot-ow-ot),ow:ow,ot:ot,tot:tot};}
-  _girData(D){
-    const S=this.state;const std=this._blFmt()!=='gir';const typ=std?'':(S.billGirType||'');
+  _girData(D,forGirForm){
+    const S=this.state;const std=!forGirForm;const typ=std?'':(S.billGirType||'');
     const items=D.items.slice().sort((a,b)=>String(a.j.date).localeCompare(String(b.j.date))||String((a.l&&a.l.bill)||'').localeCompare(String((b.l&&b.l.bill)||''),'en',{numeric:true}));
     const rows=[];
     items.forEach(it=>{const j=it.j,l=it.l;const p=this._girParts(j,l,this._blLines(j).length);
