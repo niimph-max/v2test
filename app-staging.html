@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-11a · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-13a · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -244,6 +244,11 @@
       <button onClick="{{ onGoDashboard }}" style="{{ navDashStyle }}">
         <span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">🏠</span>ภาพรวมระบบ</span>
         <sc-if value="{{ canJobs }}" hint-placeholder-val="{{ true }}"><span title="ใบงานวันนี้" style="{{ navDashBadge }}">{{ navDashTodayCount }}</span></sc-if>
+      </button>
+      </sc-if>
+      <sc-if value="{{ canMReport }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ onGoMReport }}" style="{{ navMrStyle }}">
+        <span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">📊</span>สรุปผลงานรายเดือน</span>
       </button>
       </sc-if>
       <sc-if value="{{ gpsEnabled }}" hint-placeholder-val="{{ true }}">
@@ -523,7 +528,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-11a</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-13a</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -5162,6 +5167,95 @@
     </div>
     </sc-if>
     <!-- ===== ใบเสนอราคาลูกค้าประจำ (หลายเส้นทาง / เรทประจำ) v.2026-12-01b ===== -->
+    <!-- ★ v.2026-12-13a: สรุปผลงานรายเดือน — ขั้นที่ 1 ผังบัญชี + ตรวจงบ EASY-ACC (.xls) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md -->
+    <sc-if value="{{ isMReport }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:26px 30px 60px;max-width:1080px;">
+      <div style="margin-bottom:16px;">
+        <div style="font-size:22px;font-weight:800;color:#16263a;">📊 สรุปผลงานรายเดือน</div>
+        <div style="font-size:13px;color:#667085;margin-top:3px;">ขั้นที่ 1 · อัปงบจาก EASY-ACC แล้วระบบตรวจยอดและจับคู่รหัสบัญชีให้ · ยังไม่บันทึกงบขึ้นระบบ (ปิดหน้าแล้วต้องอัปใหม่)</div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:18px 20px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:15px;font-weight:700;color:#16263a;">① ผังบัญชี EASY-ACC</div>
+            <div style="font-size:12.5px;color:#667085;margin-top:3px;">{{ mrCoaText }}</div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;background:#fff;color:#2f6fb0;border:1px solid #cfe0f2;border-radius:9px;font-size:13.5px;font-weight:700;cursor:pointer;">
+            📄 อัปผังบัญชี (รหัสบัญชี.xls)
+            <input type="file" accept=".xls" onChange="{{ onMrCoaFile }}" style="display:none;">
+          </label>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:18px 20px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:15px;font-weight:700;color:#16263a;">② งบประจำเดือน</div>
+            <div style="font-size:12.5px;color:#667085;margin-top:3px;">เลือกได้พร้อมกัน 2 ไฟล์: plYYMM.xls (งบกำไรขาดทุน) + BSYYMM.xls (งบดุล) · ชื่อไฟล์บอกเดือน เช่น 6910 = ต.ค. 2569</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <sc-if value="{{ mrHasStmts }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ onMrClear }}" style="padding:9px 14px;background:#fff;color:#667085;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;">ล้าง</button>
+            </sc-if>
+            <sc-if value="{{ mrHasCoa }}" hint-placeholder-val="{{ true }}">
+            <label style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;background:#2f6fb0;color:#fff;border-radius:9px;font-size:13.5px;font-weight:700;cursor:pointer;">
+              📄 เลือกไฟล์งบ (.xls)
+              <input type="file" accept=".xls" multiple onChange="{{ onMrStmtFiles }}" style="display:none;">
+            </label>
+            </sc-if>
+          </div>
+        </div>
+        <sc-if value="{{ mrBusy }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;font-size:13px;color:#2f6fb0;">⏳ กำลังอ่านไฟล์…</div></sc-if>
+        <sc-if value="{{ mrHasErr }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;padding:10px 12px;background:#fef3f2;border:1px solid #fecdca;border-radius:9px;font-size:13px;color:#b42318;">{{ mrErr }}</div></sc-if>
+        <sc-if value="{{ mrMonthWarn }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;padding:10px 12px;background:#fffaeb;border:1px solid #fedf89;border-radius:9px;font-size:13px;color:#b54708;">⚠️ {{ mrMonthWarnText }}</div></sc-if>
+      </div>
+
+      <sc-for list="{{ mrCards }}" as="c" hint-placeholder-count="2">
+      <div style="background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:18px 20px;margin-bottom:16px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <div style="font-size:16px;font-weight:800;color:#16263a;">{{ c.title }} · {{ c.monthText }}</div>
+            <div style="font-size:12px;color:#98a2b3;margin-top:2px;">{{ c.file }} · {{ c.lineCount }}</div>
+          </div>
+          <span style="{{ c.statusStyle }}">{{ c.statusText }}</span>
+        </div>
+
+        <div style="font-size:12.5px;font-weight:700;color:#475467;margin:4px 0 6px;">ตรวจยอดกับบรรทัดรวมในไฟล์</div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px;">
+          <tr style="background:#f9fafb;color:#667085;"><td style="padding:7px 10px;">รายการ</td><td style="padding:7px 10px;text-align:right;">ระบบรวมจากบรรทัดย่อย</td><td style="padding:7px 10px;text-align:right;">ยอดในไฟล์</td><td style="padding:7px 10px;width:30px;"></td></tr>
+          <sc-for list="{{ c.checks }}" as="k" hint-placeholder-count="3">
+          <tr style="border-top:1px solid #f2f4f7;"><td style="padding:7px 10px;color:#344054;">{{ k.label }}</td><td style="padding:7px 10px;text-align:right;font-variant-numeric:tabular-nums;">{{ k.calc }}</td><td style="padding:7px 10px;text-align:right;font-variant-numeric:tabular-nums;">{{ k.file }}</td><td style="{{ k.style }}">{{ k.mark }}</td></tr>
+          </sc-for>
+        </table>
+
+        <sc-if value="{{ c.hasUnknown }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:10px 12px;background:#fef3f2;border:1px solid #fecdca;border-radius:9px;font-size:13px;color:#b42318;margin-bottom:12px;">
+          <div style="font-weight:700;margin-bottom:4px;">บรรทัดที่ไม่มีในผังบัญชี — อัปผังบัญชีใหม่จาก EASY-ACC แล้วอัปงบอีกครั้ง</div>
+          <sc-for list="{{ c.unknown }}" as="u" hint-placeholder-count="1"><div>• {{ u.name }} ({{ u.row }}) · {{ u.amount }}</div></sc-for>
+        </div>
+        </sc-if>
+
+        <div style="font-size:12.5px;font-weight:700;color:#475467;margin:4px 0 6px;">สรุปตามหมวด</div>
+        <table style="width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:12px;">
+          <sc-for list="{{ c.sumRows }}" as="r" hint-placeholder-count="6">
+          <tr style="border-top:1px solid #f2f4f7;"><td style="padding:7px 10px;"><span style="{{ r.labelStyle }}">{{ r.label }}</span></td><td style="padding:7px 10px;"><div style="{{ r.style }}">{{ r.value }}</div></td></tr>
+          </sc-for>
+        </table>
+
+        <details>
+          <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#2f6fb0;">ดูทุกบรรทัดที่จับคู่รหัสบัญชีแล้ว</summary>
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px;">
+            <sc-for list="{{ c.lines }}" as="l" hint-placeholder-count="5">
+            <tr style="border-top:1px solid #f2f4f7;"><td style="padding:5px 10px;color:#667085;width:90px;">{{ l.code }}</td><td style="padding:5px 10px;color:#344054;">{{ l.name }}</td><td style="padding:5px 10px;text-align:right;font-variant-numeric:tabular-nums;">{{ l.amount }}</td></tr>
+            </sc-for>
+          </table>
+        </details>
+      </div>
+      </sc-for>
+    </div>
+    </sc-if>
+
     <sc-if value="{{ isRateQuotes }}" hint-placeholder-val="{{ false }}">
     <div style="padding:26px 30px 60px;max-width:1080px;">
       <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px;">
@@ -9670,6 +9764,122 @@ const INSPECT_VEH=[
 ];
 const INSPECT_DRIVER=['วัดแอลกอฮอล์ = 0.00','พักผ่อน ≥ 8 ชม. ก่อนขับ','ชั่วโมงขับสะสม < 8 ชม./วัน','ใบขับขี่ ท.2 ไม่หมดอายุ','สุขภาพพร้อม / ไม่มีอาการป่วย'];
 const INSPECT_CUST=['สวม PPE ครบ (หมวก/รองเท้าเซฟตี้)','เสื้อสะท้อนแสง','ผ้าใบคลุมสินค้า / สายรัด'];
+
+// ===== งบจาก EASY-ACC (.xls รุ่นเก่า BIFF8/BIFF5) — ตัวอ่าน .xls + แยกงบ pl/BS + ผังบัญชี · v.2026-12-13a =====
+// ไฟล์ EASY-ACC เป็น .xls เก็บตัวเลขเป็นข้อความ ไม่มีรหัสบัญชี → ใช้ผังบัญชี (รหัสบัญชี.xls) แปลงชื่อบรรทัดเป็นรหัส แล้วตรวจยอดกับบรรทัดรวมในไฟล์เอง
+// สเปค: docs/SPEC_สรุปผลงานรายเดือน.md ข้อ 4A
+function lfReadXls(ab){
+  const u8=new Uint8Array(ab);const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+  if(dv.getUint32(0,true)!==0xE011CFD0)throw new Error('ไม่ใช่ไฟล์ Excel 97-2003 (.xls)');
+  const ssz=1<<dv.getUint16(30,true),mssz=1<<dv.getUint16(32,true);
+  const nFat=dv.getUint32(44,true),dirStart=dv.getUint32(48,true),miniCut=dv.getUint32(56,true),miniFatStart=dv.getUint32(60,true),difStart=dv.getUint32(68,true);
+  const secOff=id=>(id+1)*ssz;const END=0xFFFFFFFA;
+  const fatSecs=[];for(let k=0;k<109&&fatSecs.length<nFat;k++){const s=dv.getUint32(76+k*4,true);if(s<END)fatSecs.push(s);}
+  let d=difStart;while(d<END&&fatSecs.length<nFat){const per=ssz/4-1;for(let k=0;k<per&&fatSecs.length<nFat;k++){const s=dv.getUint32(secOff(d)+k*4,true);if(s<END)fatSecs.push(s);}d=dv.getUint32(secOff(d)+per*4,true);}
+  const fat=[];fatSecs.forEach(s=>{for(let k=0;k<ssz/4;k++)fat.push(dv.getUint32(secOff(s)+k*4,true));});
+  const chain=(st,tbl)=>{const out=[];let s=st,g=0;while(s<END&&g++<1e6){out.push(s);s=tbl[s];}return out;};
+  const readBig=(st,size)=>{const out=new Uint8Array(size);let o=0;for(const s of chain(st,fat)){const n=Math.min(ssz,size-o);if(n<=0)break;out.set(u8.subarray(secOff(s),secOff(s)+n),o);o+=n;}return out;};
+  const dirBytes=(()=>{const cs=chain(dirStart,fat);const b=new Uint8Array(cs.length*ssz);cs.forEach((s,k)=>b.set(u8.subarray(secOff(s),secOff(s)+ssz),k*ssz));return b;})();
+  const ddv=new DataView(dirBytes.buffer);const ents=[];
+  for(let p=0;p+128<=dirBytes.length;p+=128){const nl=ddv.getUint16(p+64,true);let name='';for(let k=0;k+2<nl;k+=2)name+=String.fromCharCode(ddv.getUint16(p+k,true));ents.push({name,type:dirBytes[p+66],start:ddv.getUint32(p+116,true),size:ddv.getUint32(p+120,true)});}
+  const root=ents[0];const wbE=ents.find(e=>e.type===2&&/^(Workbook|Book)$/i.test(e.name));
+  if(!wbE)throw new Error('ไม่พบข้อมูลชีตในไฟล์ .xls');
+  let wb;
+  if(wbE.size>=miniCut)wb=readBig(wbE.start,wbE.size);
+  else{const ms=readBig(root.start,root.size);const mfat=[];chain(miniFatStart,fat).forEach(s=>{for(let k=0;k<ssz/4;k++)mfat.push(dv.getUint32(secOff(s)+k*4,true));});
+    wb=new Uint8Array(wbE.size);let o=0;for(const s of chain(wbE.start,mfat)){const n=Math.min(mssz,wbE.size-o);if(n<=0)break;wb.set(ms.subarray(s*mssz,s*mssz+n),o);o+=n;}}
+  const w=new DataView(wb.buffer);
+  // อ่าน record ทั้งหมด
+  const recs=[];for(let p=0;p+4<=wb.length;){const t=w.getUint16(p,true),l=w.getUint16(p+2,true);recs.push({t,p:p+4,l});p+=4+l;}
+  let biff8=true,cp=874;
+  const bof=recs.find(r=>r.t===0x0809);if(bof)biff8=w.getUint16(bof.p,true)>=0x0600;
+  const cpr=recs.find(r=>r.t===0x0042);if(cpr){const c=w.getUint16(cpr.p,true);if(c&&c!==1200)cp=c;}
+  let dec8;try{dec8=new TextDecoder('windows-'+cp);}catch(e){dec8=new TextDecoder('windows-874');}
+  const latin=(b)=>{let s='';for(let k=0;k<b.length;k++)s+=String.fromCharCode(b[k]);return s;};
+  const u16s=(b)=>{let s='';for(let k=0;k+1<b.length;k+=2)s+=String.fromCharCode(b[k]|(b[k+1]<<8));return s;};
+  // SST (+CONTINUE) — สตริงข้ามขอบ CONTINUE ได้ ต้องอ่านแบบรู้ขอบ
+  const sst=[];
+  const iS=recs.findIndex(r=>r.t===0x00FC);
+  if(iS>=0){const segs=[{p:recs[iS].p+8,e:recs[iS].p+recs[iS].l}];for(let k=iS+1;k<recs.length&&recs[k].t===0x003C;k++)segs.push({p:recs[k].p,e:recs[k].p+recs[k].l});
+    const cnt=w.getUint32(recs[iS].p+4,true);let si=0,p=segs[0].p;
+    const adv=()=>{if(p>=segs[si].e&&si+1<segs.length){si++;p=segs[si].p;return true;}return false;};
+    const rd=(n)=>{const out=[];while(n>0){adv();const take=Math.min(n,segs[si].e-p);for(let k=0;k<take;k++)out.push(wb[p+k]);p+=take;n-=take;if(take===0&&si+1>=segs.length)break;}return out;};
+    const rdU16=()=>{const b=rd(2);return b[0]|(b[1]<<8);};const rdU32=()=>{const b=rd(4);return (b[0]|(b[1]<<8)|(b[2]<<16))+(b[3]*16777216);};
+    for(let n=0;n<cnt;n++){adv();const cch=rdU16();let fl=rd(1)[0];let runs=0,ext=0;if(fl&8)runs=rdU16();if(fl&4)ext=rdU32();
+      let s='',left=cch;while(left>0){if(p>=segs[si].e){if(si+1>=segs.length)break;si++;p=segs[si].p;fl=wb[p];p++;}const wide=fl&1;const room=segs[si].e-p;const nch=Math.min(left,wide?Math.floor(room/2):room);if(nch<=0)break;const b=wb.subarray(p,p+nch*(wide?2:1));s+=wide?u16s(b):latin(b);p+=nch*(wide?2:1);left-=nch;}
+      if(runs)rd(runs*4);if(ext)rd(ext);sst.push(s);}}
+  const xstr=(p)=>{ // XLUnicodeString (BIFF8) หรือ byte string (BIFF5)
+    const cch=w.getUint16(p,true);if(!biff8)return dec8.decode(wb.subarray(p+2,p+2+cch));const fl=wb[p+2];return (fl&1)?u16s(wb.subarray(p+3,p+3+cch*2)):latin(wb.subarray(p+3,p+3+cch));};
+  const rk=(v)=>{let n;if(v&2)n=(v>>2);else{const b=new DataView(new ArrayBuffer(8));b.setUint32(4,v&0xFFFFFFFC,true);n=b.getFloat64(0,true);}return (v&1)?n/100:n;};
+  const colL=(c)=>{let s='';c++;while(c>0){const m=(c-1)%26;s=String.fromCharCode(65+m)+s;c=Math.floor((c-1)/26);}return s;};
+  // แยกตามชีต
+  const sheetsMeta=recs.filter(r=>r.t===0x0085).map(r=>({pos:w.getUint32(r.p,true),name:biff8?(()=>{const cch=wb[r.p+6],fl=wb[r.p+7];return (fl&1)?u16s(wb.subarray(r.p+8,r.p+8+cch*2)):latin(wb.subarray(r.p+8,r.p+8+cch));})():dec8.decode(wb.subarray(r.p+7,r.p+7+wb[r.p+6]))}));
+  const out=[];
+  for(const sm of sheetsMeta){const rows=[];const put=(r,c,v)=>{(rows[r]=rows[r]||{})[colL(c)]=v;};
+    let k=recs.findIndex(r=>r.p-4===sm.pos);if(k<0)continue;let lastF=null;
+    for(k=k+1;k<recs.length;k++){const r=recs[k];const p=r.p;if(r.t===0x000A)break;
+      if(r.t===0x00FD)put(w.getUint16(p,true),w.getUint16(p+2,true),sst[w.getUint32(p+6,true)]);
+      else if(r.t===0x0204||r.t===0x0004)put(w.getUint16(p,true),w.getUint16(p+2,true),xstr(p+6));
+      else if(r.t===0x0203)put(w.getUint16(p,true),w.getUint16(p+2,true),w.getFloat64(p+6,true));
+      else if(r.t===0x027E)put(w.getUint16(p,true),w.getUint16(p+2,true),rk(w.getUint32(p+6,true)));
+      else if(r.t===0x00BD){const row=w.getUint16(p,true),c0=w.getUint16(p+2,true),c1=w.getUint16(p+r.l-2,true);for(let c=c0;c<=c1;c++)put(row,c,rk(w.getUint32(p+4+(c-c0)*6+2,true)));}
+      else if(r.t===0x0006){const row=w.getUint16(p,true),col=w.getUint16(p+2,true);if(w.getUint16(p+12,true)===0xFFFF){if(wb[p+6]===0)lastF={row,col};}else put(row,col,w.getFloat64(p+6,true));}
+      else if(r.t===0x0207&&lastF){put(lastF.row,lastF.col,xstr(p));lastF=null;}}
+    for(let r=0;r<rows.length;r++)if(!rows[r])rows[r]={};
+    out.push({name:sm.name,rows});}
+  return out;
+}
+function lfCoaFromRows(rows){
+  const out=[];for(const r of rows){const c=String(r.A==null?'':r.A).trim(),n=String(r.B==null?'':r.B).trim(),t=String(r.C==null?'':r.C).trim();
+    if(/^\d+(\.\d+)?$/.test(c)&&n&&/^\d{2}-/.test(t))out.push({code:c,name:n,cat:t.slice(0,2),catName:t.slice(3)});}
+  if(out.length<10)throw new Error('ไม่ใช่ไฟล์ผังบัญชีจาก EASY-ACC (ต้องมีคอลัมน์ รหัสบัญชี · ชื่อบัญชี · ประเภทบัญชี)');
+  return out;
+}
+const _lfNorm=s=>String(s==null?'':s).replace(/\s+/g,' ').trim().replace(/^หัก\s+/,'').replace(/^-\s*(.*?)\s*-$/,'$1');
+const _lfNum=v=>{if(typeof v==='number')return v;const s=String(v==null?'':v).trim();if(!s)return null;const neg=/^\(.*\)$/.test(s)||/^-/.test(s);const n=parseFloat(s.replace(/[(),\s-]/g,''));return isNaN(n)?null:(neg?-n:n);};
+const _lfR2=n=>Math.round(n*100)/100;
+// หัวข้อในงบ → หมวดบัญชีที่อยู่ใต้หัวข้อนั้น (ใช้ตัดสินชื่อซ้ำ)
+const LF_STMT_SECT={'รายได้จากการดำเนินงาน':['09','18'],'ค่าใช้จ่ายในการดำเนินงาน':['11'],'รายได้อื่น':['10'],'ค่าใช้จ่ายอื่น':['13'],
+  'สินทรัพย์หมุนเวียน':['01'],'ที่ดิน อาคารและอุปกรณ์':['03','15'],'สินทรัพย์อื่น':['04'],'หนี้สินหมุนเวียน':['05'],'หนี้สินระยะยาว':['06'],'ส่วนของผู้ถือหุ้น':['08']};
+// บรรทัดรวมในงบดุลที่ไม่มีในผัง
+const LF_STMT_AGG={'ลูกหนี้รวม':{code:'AR',cat:'01',name:'ลูกหนี้รวม (104.1–104.3)'},'เจ้าหนี้รวม':{code:'AP',cat:'05',name:'เจ้าหนี้รวม (201–203)'},'รถบรรทุกและอุปกรณ์':{code:'FA',cat:'03',name:'รถบรรทุกและอุปกรณ์ สุทธิหลังค่าเสื่อม (141–142.1)'}};
+function lfParseStmt(rows,coa,fname){
+  const byName={};coa.forEach(a=>{const k=_lfNorm(a.name);(byName[k]=byName[k]||[]).push(a);});
+  const used={};let sect=null,sectCats=null;const lines=[],totals={},unknown=[];
+  for(let i=1;i<rows.length;i++){const r=rows[i]||{};const raw=String(r.A==null?'':r.A);if(!raw.trim())continue;
+    const name=_lfNorm(raw);const ind=(raw.match(/^ */)||[''])[0].length;
+    const vals=['B','C','D','E','F','G'].map(c=>({c,v:_lfNum(r[c])})).filter(x=>x.v!==null);
+    const amt=vals.length?vals[0].v:null;
+    if(LF_STMT_SECT[name]&&amt===null){sect=name;sectCats=LF_STMT_SECT[name];continue;}
+    if(LF_STMT_AGG[name]){const g=LF_STMT_AGG[name];lines.push({code:g.code,name:g.name,cat:g.cat,amount:amt||0,sect,row:i+1});continue;}
+    let cand=(byName[name]||[]).filter(a=>!used[a.code]);
+    if(cand.length>1&&sectCats){const c2=cand.filter(a=>sectCats.indexOf(a.cat)>=0);if(c2.length)cand=c2;}
+    if(cand.length){const a=cand[0];used[a.code]=1;lines.push({code:a.code,name:a.name,cat:a.cat,amount:amt||0,sect,row:i+1});continue;}
+    if(amt===null)continue;                 // หัวข้อย่อยไม่มียอด (เช่น เงินฝากธนาคาร)
+    if(ind===0||/^รวม/.test(name)){totals[name]=vals[vals.length-1].v;continue;}   // บรรทัดผลรวม/กำไร
+    unknown.push({name:raw.trim(),row:i+1,amount:amt});
+  }
+  const has=c=>lines.some(l=>l.cat===c);
+  const kind=has('09')?'pl':(has('01')?'bs':null);
+  if(!kind)throw new Error('ไม่ใช่ไฟล์งบกำไรขาดทุนหรืองบดุลจาก EASY-ACC (หรือยังไม่ได้อัปผังบัญชี)');
+  const sum=f=>_lfR2(lines.filter(f).reduce((s,l)=>s+l.amount,0));const amt=c=>{const l=lines.find(x=>x.code===c);return l?l.amount:0;};
+  const pre=p=>l=>l.code===p||l.code.indexOf(p+'.')===0;
+  const checks=[];const chk=(label,calc,fileName)=>{const fv=totals[fileName];checks.push({label,calc:_lfR2(calc),file:fv===undefined?null:fv,ok:fv!==undefined&&Math.abs(_lfR2(calc)-fv)<0.005});};
+  let sum_={};
+  if(kind==='pl'){
+    const coRev=amt('401'),coCost=sum(l=>l.code.indexOf('401.')===0),subRev=amt('402'),subCost=sum(l=>l.code.indexOf('402.')===0);
+    const opex=sum(l=>l.cat==='11'),oInc=sum(l=>l.cat==='10'),oExp=sum(l=>l.cat==='13'&&l.code!=='702'),tax=amt('702');
+    const op=coRev-coCost+subRev-subCost-opex,pre_=op+oInc-oExp,net=pre_-tax;
+    chk('กำไรจากการดำเนินงาน',op,'กำไรสุทธิจากการดำเนินงาน');chk('กำไรก่อนภาษี',pre_,'กำไรสุทธิก่อนหักภาษีเงินได้');chk('กำไรสุทธิ',net,'กำไรสุทธิ (ขาดทุนสุทธิ)');
+    sum_={coRev,coCost,coSeg:_lfR2(coRev-coCost),subRev,subCost,subSeg:_lfR2(subRev-subCost),opex,oInc,oExp,tax,op:_lfR2(op),net:_lfR2(net)};
+  }else{
+    const ca=sum(l=>['01'].indexOf(l.cat)>=0),fa=sum(l=>['03','15'].indexOf(l.cat)>=0),oa=sum(l=>l.cat==='04'),cl=sum(l=>l.cat==='05'),ll=sum(l=>l.cat==='06'),eq=sum(l=>l.cat==='08');
+    chk('รวมสินทรัพย์',ca+fa+oa,'รวมสินทรัพย์');chk('รวมหนี้สิน',cl+ll,'รวมหนี้สิน');chk('รวมหนี้สินและส่วนของผู้ถือหุ้น',cl+ll+eq,'รวมหนี้สินและส่วนของผู้ถือหุ้น');
+    sum_={cash:amt('101'),bank:sum(pre('102')),ar:amt('AR'),ap:amt('AP'),ca,fa,oa,cl,ll,eq};
+  }
+  let month='';const m=String(fname||'').match(/(\d{2})(\d{2})(?=\D*$)/);if(m){const y=2500+parseInt(m[1],10)-543,mo=parseInt(m[2],10);if(mo>=1&&mo<=12)month=y+'-'+String(mo).padStart(2,'0');}
+  return {kind,month,lines,totals,checks,unknown,sum:sum_,ok:checks.length>0&&checks.every(c=>c.ok)&&unknown.length===0};
+}
 
 class Component extends DCLogic {
   state={truckFleetFilter:'all',fuelCr:(()=>{try{const s=localStorage.getItem('fuelCr_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),fcPreview:null,fcErr:'',fcBusy:false,fcFrom:'',fcTo:'',fcPostDate:'',fcIncPosted:false,shPreview:null,shErr:'',shBusy:false,shFrom:'',shTo:'',shIncPosted:false,letters:(()=>{try{const s=localStorage.getItem('letters_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),ltDraft:null,rateQuotes:(()=>{try{const s=localStorage.getItem('rateQuotes_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),rqDraft:null,rqFormOpen:false,rqErr:'',rqQ:'',rqStatusF:'all',payroll:[],prLoaded:false,prMonth:'',prEdit:'',prDirty:false,prErr:'',ltFormOpen:false,ltErr:'',ltQ:'',ltYear:'all',drvChk:(()=>{try{const s=localStorage.getItem('drvChk_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),news:(()=>{try{const s=localStorage.getItem('news_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),periodLock:(()=>{try{const s=localStorage.getItem('periodLock_v1');if(s){const o=JSON.parse(s);if(o&&typeof o==='object')return o;}}catch(e){}return {months:[],reqs:[]};})(),jobs:(()=>{try{const j=localStorage.getItem('jobReg_v1');if(j){const a=JSON.parse(j);if(Array.isArray(a))return a.map(normJob);}}catch(e){}return [];})(),orders:(()=>{try{const o=localStorage.getItem('orderReg_v1');if(o){const a=JSON.parse(o);if(Array.isArray(a))return a.map(normOrder);}}catch(e){}return [];})(),customers:(()=>{try{const c=localStorage.getItem('customerReg_v1');if(c){const a=JSON.parse(c);if(Array.isArray(a))return a.map(normCustomer);}}catch(e){}return [];})(),origins:(()=>{try{const g=localStorage.getItem('originReg_v1');if(g){const a=JSON.parse(g);if(Array.isArray(a))return a.map(normOrigin);}}catch(e){}return [];})(),auth:(()=>{try{return JSON.parse(localStorage.getItem('fleet_auth_v1')||'null');}catch(e){return null;}})(),loginUser:'',loginPin:'',loginError:'',loginReturning:(()=>{try{return !!localStorage.getItem('lf_returning_v1')||!!localStorage.getItem('fleet_auth_v1');}catch(e){return false;}})(),companyUnlocked:(()=>{try{return !!localStorage.getItem('lf_company_ok_v1')||!!localStorage.getItem('lf_returning_v1')||!!localStorage.getItem('fleet_auth_v1');}catch(e){return false;}})(),companyCodeInput:'',companyGateError:'',companyLoginCode:(()=>{try{return localStorage.getItem('lf_login_code_v1')||'';}catch(e){return '';}})(),usersLoading:(()=>{try{return (JSON.parse(localStorage.getItem('fleet_users_v1')||'[]')).length===0;}catch(e){return true;}})(),usersLoadFailed:false,appUsers:(()=>{try{return JSON.parse(localStorage.getItem('fleet_users_v1')||'[]');}catch(e){return [];}})(),userDraft:null,issueText:'',issueSent:false,drivers:(()=>{try{const s=JSON.parse(localStorage.getItem('driverReg_v2'));if(Array.isArray(s)&&s.length)return s.map(normDriver);}catch(e){}return [];})(),view:'list',selectedCode:null,search:'',fleet:'all',statusFilter:'all',draft:null,isNew:false,editingCode:null,formError:'',sidebarOpen:true,historyFormOpen:false,historyDraft:null,maintFormOpen:false,maintDraft:null,section:'dashboard',inspections:(()=>{try{return JSON.parse(localStorage.getItem('inspectReg_v1')||'[]');}catch(e){return [];}})(),inspectView:'list',inspectDraft:null,inspectTab:'veh',inspectSearch:'',inspectFilterDate:'',inspectFilterStatus:'all',tireTruck:'',tireDept:'',tireTab:'patch',tirePatches:(()=>{try{return JSON.parse(localStorage.getItem('tirePatch_v1')||'[]');}catch(e){return [];}})(),tirePatchDraft:null,tirePatchError:'',tireMoves:(()=>{try{return JSON.parse(localStorage.getItem('tireMove_v1')||'[]');}catch(e){return [];}})(),tireMoveDraft:null,tireMoveError:'',trucks:(()=>{try{const s=JSON.parse(localStorage.getItem('truckReg_v1'));if(Array.isArray(s)&&s.length)return s.map(normTruck);}catch(e){}return [];})(),truckView:'list',truckViewMode:'card',truckSelectedId:null,truckSearch:'',truckDeptFilter:'all',truckStatusFilter:'all',truckDraft:null,truckIsNew:false,truckFormError:'',syncStatus:'idle',jobs:[],jobView:'list',jobSearch:'',jobDateFrom:new Date().toISOString().slice(0,10),jobDateTo:new Date().toISOString().slice(0,10),jobDpFilter:'all',jobDraft:null,jobIsNew:false,jobFormError:'',jobQrVisible:false,jobQrImgUrl:'',jobQrText:'',savedJobQrVisible:false,savedJobQrImgUrl:'',savedJobQrText:'',savedJobNo:'',pinUnlocked:false,pinModalOpen:false,pinInput:'',pinError:'',qrBaseUrl:'',effView:'monthly',settleModalOpen:false,settleDraft:null,effSettleStatus:'all',effSettleTruck:'all',effMonth:new Date().toISOString().slice(0,7),effTruckFilter:'',driverSort:{col:'',dir:'asc'},truckSort:{col:'',dir:'asc'},truckSortKeys:[],orders:[],customers:[],origins:[],hiddenCustomers:[],hiddenOrigins:[],jobAddingCustomer:false,jobAddingOrigin:false,orderAddingOrigin:false,selectedOrderIds:[],orderDateFrom:'',orderDateTo:'',dispatchers:[],fleets:[],dpoints:[],jobAddingDispatcher:false,importOpen:false,importText:'',importPreview:null,importError:'',jobEditDetails:false,jobShowExpenses:false,jobShowTracking:false,orderView:'list',orderDraft:null,orderIsNew:false,orderFormError:'',orderSearch:'',orderStatusFilter:'pending',orderAddingCustomer:false,office:(()=>{try{const s=JSON.parse(localStorage.getItem('officeReg_v1'));if(Array.isArray(s)&&s.length)return s.map(normOffice);}catch(e){}return [];})(),officeView:'list',officeSelectedCode:null,officeSearch:'',officeDept:'all',officeDraft:null,officeIsNew:false,officeFormError:'',officeTab:'info',officeHistFormOpen:false,officeHistDraft:null,officeLeaveFormOpen:false,oleaveDraft:null,driverTab:'info',dleaveDraft:null,truckTab:'info',histRepDraft:null,histRepError:'',histRepFM:'',histRepFT:'all',histRepSearch:'',officeHistError:'',oleaveError:'',ohistFM:'',ohistFT:'all',ohistSearch:'',oleaveFM:'',oleaveFT:'all',oleaveSearch:'',orepTab:'leave',officeDepts:(()=>{try{const s=JSON.parse(localStorage.getItem('officeDepts_v1'));return Array.isArray(s)&&s.length?s:OFFICE_DEPTS.slice();}catch(e){return OFFICE_DEPTS.slice();}})(),company:(()=>{try{var c=JSON.parse(localStorage.getItem('companyProfile_v1'));if(c&&c.name&&(!c._cid||c._cid===COMPANY_ID))return c;}catch(e){}return {name:'',recipients:[{name:'',email:''},{name:'',email:''},{name:'',email:''}]};})(),leaveDraft:null,leaveError:'',leaveFilterMonth:'',leaveFilterType:'all',leaveSearch:'',odoDraft:null,maintRecDraft:null,maintRecError:'',maintFilterMonth:'',maintFilterType:'all',maintSearch:'',acDraft:null,acError:'',acFilterMonth:'',acFilterStatus:'all',acSearch:'',dailyFrom:'',dailyTo:'',dailyCopied:false};
@@ -14352,6 +14562,28 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   }
   // v.2026-12-01d: สิทธิ์ของตัวเอง 'quotes' (ตั้งที่ ตั้งค่า › สิทธิ์การเข้าถึง) — เดิมเช็ค orders/customers แต่ auth.sections เก็บคีย์กลุ่ม (dispatch/accounting) จึงเห็นแค่ admin
   _rqCan(){const a=this.state.auth||{};if(a.role==='admin')return true;const s=Array.isArray(a.sections)?a.sections:[];return s.indexOf('quotes')>=0;}
+  // ===== สรุปผลงานรายเดือน (v.2026-12-13a) — ขั้นที่ 1: ผังบัญชี + ตรวจงบ EASY-ACC =====
+  // สิทธิ์ของตัวเอง 'mreport' (admin เห็นเสมอ) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md
+  // ผังบัญชีเก็บใน events แถว __acctcoa__ {items,at,by,file} (ชื่อบัญชีอย่างเดียว ไม่มียอดเงิน) · โหลดตอนเปิดหน้านี้ ไม่เก็บ localStorage
+  // งบที่อัป (pl/BS): ยังไม่บันทึกขึ้นระบบ — ตรวจและแสดงในเครื่องอย่างเดียว จนกว่าจะมีตาราง monthly_reports (RLS เฉพาะสิทธิ์ mreport)
+  _mrCan(){const a=this.state.auth||{};if(a.role==='admin')return true;const s=Array.isArray(a.sections)?a.sections:[];return s.indexOf('mreport')>=0;}
+  mrGo=()=>{this.setState({section:'mreport'});this.scrollMain();this._mrLoadCoa();};
+  async _mrLoadCoa(){if(!COMPANY_ID||!this._mrCan())return;
+    try{const r=await fetch(SB_REST+'/events?company_id=eq.'+encodeURIComponent(COMPANY_ID)+'&id=eq.__acctcoa__&select=data',{headers:SB_HEADERS});
+      if(r&&r.ok){const j=await r.json();const d=j&&j[0]&&j[0].data;if(d&&Array.isArray(d.items))this.setState({mrCoa:d.items,mrCoaAt:d.at||'',mrCoaBy:d.by||''});}}catch(e){}}
+  _mrReparse(coa){const st={...(this.state.mrStmts||{})};Object.keys(st).forEach(k=>{try{st[k]={...lfParseStmt(st[k]._rows,coa,st[k].file),_rows:st[k]._rows,file:st[k].file};}catch(_){}});return st;}
+  onMrCoaFile=async(e)=>{const f=e.target.files&&e.target.files[0];if(e.target)e.target.value='';if(!f||!this._mrCan())return;
+    this.setState({mrBusy:true,mrErr:''});
+    try{const items=lfCoaFromRows(lfReadXls(await f.arrayBuffer())[0].rows);const at=new Date().toISOString();const by=(this.state.auth||{}).name||'';
+      if(COMPANY_ID)await sbUpsert('events','company_id,id',[{company_id:COMPANY_ID,id:'__acctcoa__',data:{items,at,by,file:f.name}}]);
+      this.setState({mrCoa:items,mrCoaAt:at,mrCoaBy:by,mrStmts:this._mrReparse(items),mrBusy:false});}
+    catch(err){this.setState({mrBusy:false,mrErr:'อ่านผังบัญชีไม่ได้: '+((err&&err.message)||err)});}};
+  onMrStmtFiles=async(e)=>{const files=[...((e.target&&e.target.files)||[])];if(e.target)e.target.value='';if(!files.length||!this._mrCan())return;
+    const coa=this.state.mrCoa||[];if(!coa.length){this.setState({mrErr:'อัปผังบัญชี (รหัสบัญชี.xls) ก่อน'});return;}
+    this.setState({mrBusy:true,mrErr:''});const st={...(this.state.mrStmts||{})};const errs=[];
+    for(const f of files){try{const rows=lfReadXls(await f.arrayBuffer())[0].rows;const p=lfParseStmt(rows,coa,f.name);st[p.kind]={...p,_rows:rows,file:f.name};}catch(err){errs.push(f.name+': '+((err&&err.message)||err));}}
+    this.setState({mrStmts:st,mrBusy:false,mrErr:errs.join(' · ')});};
+  mrClear=()=>this.setState({mrStmts:{},mrErr:''});
   _rqNextNo(dateISO){
     const d=String(dateISO||this._ltToday()).slice(0,10);const pre='QR-'+d.slice(2,4)+d.slice(5,7)+'-';let mx=0;
     this._rqAll().forEach(x=>{const n=String((x&&x.no)||'').trim();if(n.indexOf(pre)!==0)return;mx=Math.max(mx,parseInt(n.slice(pre.length),10)||0);});
@@ -17843,6 +18075,35 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
           chipText:String(r.ecPosted||'').trim()?'ส่งแล้ว':'ยังไม่ส่ง',
           chipStyle:String(r.ecPosted||'').trim()?this.chip('#067647','#ecfdf3'):this.chip('#b54708','#fffaeb'),
           onDelete:()=>this.shDeleteRow(r.id)}))}));}
+    // ---- สรุปผลงานรายเดือน (v.2026-12-13a) · ขั้นที่ 1: ผังบัญชี + ตรวจงบ EASY-ACC ----
+    {const _mc=this._mrCan();out.canMReport=_mc;out.isMReport=S.section==='mreport'&&_mc;
+      out.navMrStyle='width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;margin-bottom:2px;border:none;border-radius:8px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;'+(out.isMReport?'background:rgba(47,111,176,.22);color:#fff;':'background:transparent;color:#cdd7e1;');
+      out.onGoMReport=this.mrGo;
+      if(out.isMReport){const coa=S.mrCoa||[];const _TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+        const _mTh=m=>{const x=/^(\d{4})-(\d{2})$/.exec(m||'');return x?(_TH[parseInt(x[2],10)-1]+' '+(parseInt(x[1],10)+543)):'ไม่ทราบเดือน (ชื่อไฟล์ไม่มี YYMM)';};
+        const _f=n=>_LFB2(n);const _neg='color:#b42318;font-weight:700;',_pos='color:#067647;font-weight:700;';
+        out.mrHasCoa=coa.length>0;out.mrNoCoa=!coa.length;
+        out.mrCoaText=coa.length?(coa.length+' บัญชี'+(S.mrCoaAt?(' · อัปเมื่อ '+new Date(S.mrCoaAt).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})):'')+(S.mrCoaBy?(' โดย '+S.mrCoaBy):'')):'ยังไม่มีผังบัญชี — อัปไฟล์ รหัสบัญชี.xls จาก EASY-ACC ก่อน (ครั้งเดียว · อัปใหม่เมื่อเปิดบัญชีเพิ่ม)';
+        out.onMrCoaFile=this.onMrCoaFile;out.onMrStmtFiles=this.onMrStmtFiles;out.onMrClear=this.mrClear;
+        out.mrBusy=!!S.mrBusy;out.mrErr=S.mrErr||'';out.mrHasErr=!!S.mrErr;
+        const st=S.mrStmts||{};const pl=st.pl,bs=st.bs;out.mrHasStmts=!!(pl||bs);
+        out.mrMonthWarn=!!(pl&&bs&&pl.month!==bs.month);out.mrMonthWarnText='งบกำไรขาดทุนเป็นเดือน '+_mTh(pl&&pl.month)+' แต่งบดุลเป็นเดือน '+_mTh(bs&&bs.month)+' — ตรวจว่าอัปไฟล์ถูกเดือน';
+        const _row=(label,v,opt)=>({label,value:(opt&&opt.raw)?v:_f(v),style:'text-align:right;font-variant-numeric:tabular-nums;'+((opt&&opt.sign)?(v<0?_neg:_pos):'color:#1d2b3a;')+((opt&&opt.bold)?'font-weight:700;':''),labelStyle:'color:#344054;'+((opt&&opt.bold)?'font-weight:700;':'')});
+        const _card=(p,title)=>{const s=p.sum;let rows=[];
+          if(p.kind==='pl')rows=[_row('รายได้ค่าบรรทุกบริษัท (401)',s.coRev),_row('ต้นทุนรถบริษัท (401.x)',s.coCost),_row('ผลรถบริษัท',s.coSeg,{sign:1,bold:1}),
+            _row('ค่าบรรทุกรถร่วม (402)',s.subRev),_row('ค่าบรรทุกจ่ายรถร่วม + ค่าใช้จ่ายรถร่วม (402.x)',s.subCost),_row('ผลรถร่วม',s.subSeg,{sign:1,bold:1}),
+            _row('ค่าใช้จ่ายในการดำเนินงาน (หมวด 11)',s.opex),_row('กำไรจากการดำเนินงาน',s.op,{sign:1,bold:1}),_row('รายได้อื่น (หมวด 10)',s.oInc),_row('ค่าใช้จ่ายอื่น เช่น ดอกเบี้ยจ่าย (หมวด 13)',s.oExp),_row('ภาษีเงินได้นิติบุคคล (702)',s.tax),_row('กำไรสุทธิ (ขาดทุนสุทธิ)',s.net,{sign:1,bold:1})];
+          else{rows=[_row('เงินสด (101)',s.cash),_row('เงินฝากธนาคารสุทธิ รวม OD (102.x)',s.bank,{sign:1}),_row('ลูกหนี้รวม',s.ar),_row('เจ้าหนี้รวม',s.ap),
+            _row('สินทรัพย์หมุนเวียน',s.ca),_row('หนี้สินหมุนเวียน',s.cl),_row('สภาพคล่อง (สินทรัพย์หมุนเวียน ÷ หนี้สินหมุนเวียน)',s.cl?(s.ca/s.cl).toFixed(2)+' เท่า':'—',{raw:1}),
+            _row('หนี้สินระยะยาว',s.ll),_row('ส่วนของผู้ถือหุ้น',s.eq,{sign:1,bold:1})];
+            if(pl&&pl.month===p.month&&(pl.sum.coRev+pl.sum.subRev)>0)rows.push(_row('อายุลูกหนี้โดยประมาณ (ลูกหนี้รวม ÷ ค่าบรรทุกเดือนนี้ × 30)',Math.round(s.ar/(pl.sum.coRev+pl.sum.subRev)*30)+' วัน',{raw:1}));}
+          return {title,file:p.file,monthText:_mTh(p.month),ok:p.ok,
+            statusText:p.ok?'✅ ยอดตรงกับไฟล์ทุกข้อ · จับคู่รหัสบัญชีได้ครบ':'❌ ไฟล์ไม่ผ่านการตรวจ — ห้ามใช้ตัวเลขชุดนี้',
+            statusStyle:'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;'+(p.ok?'background:#ecfdf3;color:#067647;':'background:#fef3f2;color:#b42318;'),
+            checks:p.checks.map(c=>({label:c.label,calc:_f(c.calc),file:c.file===null?'ไม่พบบรรทัดนี้ในไฟล์':_f(c.file),mark:c.ok?'✅':'❌',style:c.ok?'color:#067647;':'color:#b42318;font-weight:700;'})),
+            hasUnknown:p.unknown.length>0,unknown:p.unknown.map(u=>({name:u.name,row:'แถว '+u.row,amount:_f(u.amount)})),
+            sumRows:rows,lineCount:p.lines.length+' บรรทัด',lines:p.lines.map(l=>({code:l.code,name:l.name,amount:_f(l.amount)}))};};
+        out.mrCards=[pl&&_card(pl,'📈 งบกำไรขาดทุน'),bs&&_card(bs,'🏦 งบดุล')].filter(Boolean);}}
     // ---- ใบเสนอราคาลูกค้าประจำ (หลายเส้นทาง / เรทประจำ) ----
     {const _rCan=this._rqCan();
       out.canRateQuotes=_rCan;out.isRateQuotes=S.section==='ratequotes'&&_rCan;
@@ -18161,7 +18422,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     out.jobTrashRows=(S.trashJobs||[]).map(j=>{const d=(S.drivers||[]).find(x=>String(x.code)===String(j.driverCode));return{id:j.id,dateFmt:(j.date||'—'),title:((j.jobNo||'ใบงาน')+(j.deliveryNo?(' · บิล '+j.deliveryNo):'')),driver:(d?d.name:(j.driverCode||'—')),plate:(j.truckPlate||'—'),onRestore:()=>this.restoreJobFromTrash(j.id),onPurge:()=>this.purgeJobFromTrash(j.id)};});
     {const _rim=((S.company||{}).regInsMode)||'full';out.regInsFull=(_rim==='full');out.regInsSpread=(_rim==='spread');out.onRegInsFull=()=>this.setRegInsMode('full');out.onRegInsSpread=()=>this.setRegInsMode('spread');const _ba='padding:10px 18px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;border:2px solid #2f6fb0;background:#2f6fb0;color:#fff;';const _bi='padding:10px 18px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;border:2px solid #d0d5dd;background:#fff;color:#475467;';out.regInsFullStyle=(_rim==='full')?_ba:_bi;out.regInsSpreadStyle=(_rim==='spread')?_ba:_bi;}out.onPushAllLocal=this.pushAllLocalToCloud;out.onResetLocal=this.resetLocalAndPull;out.onDedupeTrucks=this.dedupeTrucks;out.onImportTruckXlsx=this.onImportTruckXlsx;out.onGoIssue=this.onGoIssue;out.isIssue=S.section==='issue';out.navIssueStyle='width:100%;display:flex;align-items:center;gap:8px;padding:8px 11px;margin-bottom:2px;border:none;border-radius:8px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;'+(S.section==='issue'?'background:rgba(47,111,176,.22);color:#fff;':'background:transparent;color:#cdd7e1;');
     out.navSettingsStyle='width:100%;display:flex;align-items:center;gap:8px;padding:8px 11px;margin-bottom:2px;border:none;border-radius:8px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;'+(S.section==='settings'?'background:rgba(47,111,176,.22);color:#fff;':'background:transparent;color:#cdd7e1;');
-    {const _SECOPTS=[{k:'overview',l:'ภาพรวมระบบ'},{k:'dispatch',l:'จ่ายงาน (รับงาน/จ่ายงาน)'},{k:'income',l:'ระบบบันทึกรายได้และค่าใช้จ่าย'},{k:'registry',l:'ทะเบียนรถ + พขร.'},{k:'reports',l:'ระบบรายงานทั่วไป'},{k:'efficiency',l:'ประสิทธิภาพ'},{k:'accounting',l:'ระบบบัญชี (ตารางลูกค้า)'},{k:'ecacc',l:'ระบบ ECACC (ใบวางบิล/ส่งออก EASY-ACC)'},{k:'periodlock',l:'ปิดงวดบัญชี (ปิดงวด/อนุมัติแก้ไข)'},{k:'office',l:'ระบบสำนักงาน'},{k:'hr',l:'ตรวจสอบประวัติ พขร.'},{k:'billform',l:'ระบบออกใบวางบิลพิเศษ (ฟอร์ม GIR / TATA)'},{k:'quotes',l:'ใบเสนอราคา (ลูกค้าประจำ)'},{k:'payroll',l:'เงินเดือน (บัญชีเงินเดือน / สลิป)'}];
+    {const _SECOPTS=[{k:'overview',l:'ภาพรวมระบบ'},{k:'dispatch',l:'จ่ายงาน (รับงาน/จ่ายงาน)'},{k:'income',l:'ระบบบันทึกรายได้และค่าใช้จ่าย'},{k:'registry',l:'ทะเบียนรถ + พขร.'},{k:'reports',l:'ระบบรายงานทั่วไป'},{k:'efficiency',l:'ประสิทธิภาพ'},{k:'accounting',l:'ระบบบัญชี (ตารางลูกค้า)'},{k:'ecacc',l:'ระบบ ECACC (ใบวางบิล/ส่งออก EASY-ACC)'},{k:'periodlock',l:'ปิดงวดบัญชี (ปิดงวด/อนุมัติแก้ไข)'},{k:'office',l:'ระบบสำนักงาน'},{k:'hr',l:'ตรวจสอบประวัติ พขร.'},{k:'billform',l:'ระบบออกใบวางบิลพิเศษ (ฟอร์ม GIR / TATA)'},{k:'quotes',l:'ใบเสนอราคา (ลูกค้าประจำ)'},{k:'payroll',l:'เงินเดือน (บัญชีเงินเดือน / สลิป)'},{k:'mreport',l:'สรุปผลงานรายเดือน (งบ EASY-ACC / รายงานผู้บริหาร)'}];
       out.settingsUserRows=(S.profileUsers||[]).map(u=>({name:u.display_name||u.username,uname:u.username,isAdmin:!!u.is_admin,notAdmin:!u.is_admin,secText:u.is_admin?'ทุกเมนู (ผู้ดูแลระบบ)':((Array.isArray(u.sections)?u.sections:[]).map(k=>(_SECOPTS.find(o=>o.k===k)||{}).l).filter(Boolean).join(', ')||'—'),onEdit:()=>this.openUserEdit(u.id)}));
       out.settingsUsersEmpty=(S.profileUsers||[]).length===0;out.onOpenUser=this.openUserNew;
       const _ud=S.userDraft;out.userFormOpen=!!_ud;
