@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-13b · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-13c · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -528,7 +528,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-13b</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-13c</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -5167,7 +5167,7 @@
     </div>
     </sc-if>
     <!-- ===== ใบเสนอราคาลูกค้าประจำ (หลายเส้นทาง / เรทประจำ) v.2026-12-01b ===== -->
-    <!-- ★ v.2026-12-13b: สรุปผลงานรายเดือน — ขั้นที่ 1 ผังบัญชี + ตรวจงบ EASY-ACC (.xls) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md -->
+    <!-- ★ v.2026-12-13c: สรุปผลงานรายเดือน — ขั้นที่ 1 ผังบัญชี + ตรวจงบ EASY-ACC (.xls) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md -->
     <sc-if value="{{ isMReport }}" hint-placeholder-val="{{ false }}">
     <div style="padding:26px 30px 60px;">
       <div style="margin-bottom:16px;">
@@ -5260,6 +5260,80 @@
         </div>
         </sc-if>
       </div>
+      <div style="background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:18px 20px;margin-bottom:16px;max-width:1080px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:15px;font-weight:700;color:#16263a;">④ ให้ AI สรุปผลงานรายเดือน</div>
+            <div style="font-size:12.5px;color:#667085;margin-top:3px;">ตัวเลขทุกตัวระบบคำนวณเอง (สูตรเดียวกับหน้าประสิทธิภาพ + งบ EASY-ACC) · AI แค่เลือกเรื่องสำคัญและเขียนให้อ่าน · ใช้เวลา 1–3 นาที</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select value="{{ mrAiMonth }}" onChange="{{ onMrAiMonth }}" style="padding:8px 10px;border:1px solid #d0d5dd;border-radius:9px;font-family:inherit;font-size:13.5px;background:#fff;">
+              <sc-for list="{{ mrAiMonthOptions }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+            </select>
+            <button onClick="{{ onMrRunAi }}" disabled="{{ mrAiDisabled }}" style="{{ mrAiBtnStyle }}">{{ mrAiBtnText }}</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <sc-for list="{{ mrGateItems }}" as="g" hint-placeholder-count="3"><span style="{{ g.style }}">{{ g.text }}</span></sc-for>
+        </div>
+        <sc-if value="{{ mrAiHasErr }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;padding:10px 12px;background:#fef3f2;border:1px solid #fecdca;border-radius:9px;font-size:13px;color:#b42318;">{{ mrAiErr }}</div></sc-if>
+        <sc-if value="{{ mrRepHasErr }}" hint-placeholder-val="{{ false }}"><div style="margin-top:12px;padding:10px 12px;background:#fffaeb;border:1px solid #fedf89;border-radius:9px;font-size:13px;color:#b54708;">⚠️ {{ mrRepErr }}</div></sc-if>
+        <sc-if value="{{ mrHasNotes }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:12px;padding:10px 12px;background:#f9fafb;border:1px solid #eaecf0;border-radius:9px;font-size:12.5px;color:#475467;">
+          <div style="font-weight:700;margin-bottom:4px;">ข้อสังเกตเรื่องข้อมูล (ไม่บล็อกการสรุป · AI จะเขียนไว้ในรายงาน)</div>
+          <sc-for list="{{ mrNotes }}" as="n" hint-placeholder-count="2"><div>• {{ n.t }}</div></sc-for>
+        </div>
+        </sc-if>
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#2f6fb0;">ข้อผิดปกติที่ระบบคัดได้ ({{ mrAnomCount }}) — ส่งให้ AI เลือกเขียน</summary>
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px;">
+            <tr style="background:#f9fafb;color:#667085;"><td style="padding:6px 8px;">เกณฑ์</td><td style="padding:6px 8px;">เรื่อง</td><td style="padding:6px 8px;">รายละเอียด</td><td style="padding:6px 8px;text-align:right;">เดือนนี้</td><td style="padding:6px 8px;text-align:right;">ฐาน</td><td style="padding:6px 8px;text-align:right;">ผลกระทบ (บาท)</td></tr>
+            <sc-for list="{{ mrAnoms }}" as="a" hint-placeholder-count="3">
+            <tr style="border-top:1px solid #f2f4f7;"><td style="{{ a.lvStyle }}">{{ a.code }}</td><td style="padding:6px 8px;color:#344054;">{{ a.subject }}</td><td style="padding:6px 8px;color:#475467;">{{ a.metric }}</td><td style="padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums;">{{ a.cur }}</td><td style="padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums;color:#667085;">{{ a.base }}</td><td style="padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums;">{{ a.impact }}</td></tr>
+            </sc-for>
+          </table>
+        </details>
+      </div>
+
+      <sc-if value="{{ mrHasReport }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:22px 24px;margin-bottom:16px;max-width:1080px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:12.5px;font-weight:700;color:#2f6fb0;letter-spacing:.3px;">สรุปผลงาน · {{ mrRep.monthText }}</div>
+            <div style="font-size:19px;font-weight:800;color:#16263a;margin-top:4px;line-height:1.45;">{{ mrRep.headline }}</div>
+            <div style="font-size:12px;color:#98a2b3;margin-top:4px;">{{ mrRep.meta }}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <sc-for list="{{ mrRepVersions }}" as="v" hint-placeholder-count="1"><button onClick="{{ v.onClick }}" style="{{ v.style }}">{{ v.label }}</button></sc-for>
+          </div>
+        </div>
+        <sc-if value="{{ mrRepStale }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:14px;padding:10px 12px;background:#fffaeb;border:1px solid #fedf89;border-radius:9px;font-size:13px;color:#b54708;">
+          <div style="font-weight:700;margin-bottom:4px;">⚠️ ข้อมูลถูกแก้หลังสรุป — ตัวเลขในรายงานนี้อาจไม่ตรงกับปัจจุบัน (กดสรุปใหม่ได้)</div>
+          <sc-for list="{{ mrRepStaleRows }}" as="d" hint-placeholder-count="2"><div>• {{ d.t }}</div></sc-for>
+        </div>
+        </sc-if>
+        <sc-if value="{{ mrRepNumWarn }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:14px;padding:10px 12px;background:#fef3f2;border:1px solid #fecdca;border-radius:9px;font-size:13px;color:#b42318;">⚠️ มีตัวเลขในข้อความที่ไม่พบในข้อมูลที่ส่งให้ AI: {{ mrRepNumWarnText }} — ตรวจกับตารางตัวเลขก่อนใช้</div>
+        </sc-if>
+        <sc-for list="{{ mrRepSections }}" as="s" hint-placeholder-count="4">
+        <div style="margin-top:16px;">
+          <div style="font-size:14px;font-weight:800;color:#16263a;margin-bottom:5px;">{{ s.title }}</div>
+          <div style="font-size:14px;color:#344054;line-height:1.75;white-space:pre-wrap;">{{ s.text }}</div>
+        </div>
+        </sc-for>
+        <div style="margin-top:18px;font-size:14px;font-weight:800;color:#16263a;margin-bottom:6px;">ข้อสังเกต</div>
+        <sc-for list="{{ mrRepObs }}" as="o" hint-placeholder-count="3">
+        <div style="{{ o.boxStyle }}">
+          <div style="font-size:13.5px;font-weight:800;">{{ o.badge }} {{ o.title }}</div>
+          <div style="font-size:13.5px;color:#344054;line-height:1.7;margin-top:3px;">{{ o.detail }}</div>
+        </div>
+        </sc-for>
+        <div style="margin-top:16px;font-size:14px;font-weight:800;color:#16263a;margin-bottom:6px;">ข้อเสนอแนะ</div>
+        <sc-for list="{{ mrRepRecs }}" as="r" hint-placeholder-count="3"><div style="font-size:14px;color:#344054;line-height:1.7;margin-bottom:4px;">{{ r.n }}. {{ r.t }}</div></sc-for>
+        <div style="margin-top:16px;padding-top:10px;border-top:1px solid #f2f4f7;font-size:11.5px;color:#98a2b3;">เขียนโดย AI จากตัวเลขที่ระบบคำนวณ · ตัวเลขอ้างอิงอยู่ในตาราง ③ และหน้าประสิทธิภาพ</div>
+      </div>
+      </sc-if>
     </div>
     </sc-if>
 
@@ -9772,7 +9846,7 @@ const INSPECT_VEH=[
 const INSPECT_DRIVER=['วัดแอลกอฮอล์ = 0.00','พักผ่อน ≥ 8 ชม. ก่อนขับ','ชั่วโมงขับสะสม < 8 ชม./วัน','ใบขับขี่ ท.2 ไม่หมดอายุ','สุขภาพพร้อม / ไม่มีอาการป่วย'];
 const INSPECT_CUST=['สวม PPE ครบ (หมวก/รองเท้าเซฟตี้)','เสื้อสะท้อนแสง','ผ้าใบคลุมสินค้า / สายรัด'];
 
-// ===== งบจาก EASY-ACC (.xls รุ่นเก่า BIFF8/BIFF5) — ตัวอ่าน .xls + แยกงบ pl/BS + ผังบัญชี · v.2026-12-13b =====
+// ===== งบจาก EASY-ACC (.xls รุ่นเก่า BIFF8/BIFF5) — ตัวอ่าน .xls + แยกงบ pl/BS + ผังบัญชี · v.2026-12-13c =====
 // ไฟล์ EASY-ACC เป็น .xls เก็บตัวเลขเป็นข้อความ ไม่มีรหัสบัญชี → ใช้ผังบัญชี (รหัสบัญชี.xls) แปลงชื่อบรรทัดเป็นรหัส แล้วตรวจยอดกับบรรทัดรวมในไฟล์เอง
 // สเปค: docs/SPEC_สรุปผลงานรายเดือน.md ข้อ 4A
 function lfReadXls(ab){
@@ -9850,6 +9924,8 @@ const LF_STMT_SECT={'รายได้จากการดำเนินง�
   'สินทรัพย์หมุนเวียน':['01'],'ที่ดิน อาคารและอุปกรณ์':['03','15'],'สินทรัพย์อื่น':['04'],'หนี้สินหมุนเวียน':['05'],'หนี้สินระยะยาว':['06'],'ส่วนของผู้ถือหุ้น':['08']};
 // บรรทัดรวมในงบดุลที่ไม่มีในผัง
 const LF_STMT_AGG={'ลูกหนี้รวม':{code:'AR',cat:'01',name:'ลูกหนี้รวม (104.1–104.3)'},'เจ้าหนี้รวม':{code:'AP',cat:'05',name:'เจ้าหนี้รวม (201–203)'},'รถบรรทุกและอุปกรณ์':{code:'FA',cat:'03',name:'รถบรรทุกและอุปกรณ์ สุทธิหลังค่าเสื่อม (141–142.1)'}};
+// สรุปผลงานรายเดือน: LionFlow ใช้เต็มระบบตั้งแต่ ต.ค. 2569 → เดือนก่อนหน้าไม่ใช้เป็นฐานเกณฑ์ข้อผิดปกติ
+const LF_MR_START='2026-10';
 function lfParseStmt(rows,coa,fname){
   const byName={};coa.forEach(a=>{const k=_lfNorm(a.name);(byName[k]=byName[k]||[]).push(a);});
   const used={};let sect=null,sectCats=null;const lines=[],totals={},unknown=[];
@@ -14569,13 +14645,162 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   }
   // v.2026-12-01d: สิทธิ์ของตัวเอง 'quotes' (ตั้งที่ ตั้งค่า › สิทธิ์การเข้าถึง) — เดิมเช็ค orders/customers แต่ auth.sections เก็บคีย์กลุ่ม (dispatch/accounting) จึงเห็นแค่ admin
   _rqCan(){const a=this.state.auth||{};if(a.role==='admin')return true;const s=Array.isArray(a.sections)?a.sections:[];return s.indexOf('quotes')>=0;}
-  // ===== สรุปผลงานรายเดือน (v.2026-12-13b) — ผังบัญชี + งบ EASY-ACC รายเดือน =====
+  // ===== สรุปผลงานรายเดือน (v.2026-12-13c) — ผังบัญชี + งบ EASY-ACC รายเดือน =====
   // สิทธิ์ของตัวเอง 'mreport' (admin เห็นเสมอ) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md
   // ผังบัญชี: events แถว __acctcoa__ {items,at,by,file} (ชื่อบัญชีอย่างเดียว ไม่มียอดเงิน)
   // งบ: ตาราง monthly_statements (sql/supabase_mt_15_monthly_statements.sql) — RLS อ่าน/บันทึกได้เฉพาะ admin หรือ mreport
   //     อัปซ้ำเดือนเดิม = แถวใหม่ (เก็บประวัติ) · แอปใช้แถวล่าสุดของ (เดือน, ชนิด) · ไม่เก็บ localStorage
+  // ===== สรุปผลงานรายเดือนด้วย AI (v.2026-12-13c) — สเปค docs/SPEC_สรุปผลงานรายเดือน.md §3–§8 =====
+  // หลัก: ตัวเลขทุกตัวแอปคำนวณ (สูตรเดียวกับหน้าประสิทธิภาพ) · AI แค่เลือกข้อผิดปกติและเขียนเป็นภาษาคน
+  // กดสรุปได้เมื่อ: มีงบ pl + BS ของเดือนนั้น และปิดงวดบัญชีเดือนนั้นแล้ว (_plLocked) · รายงานเก็บตาราง monthly_reports
+  // Edge Function: mreport-ai (edge/mreport-ai.ts) · API key อยู่ใน Supabase secrets ไม่อยู่ในแอป
+  _mrAddM(m,k){const p=String(m).split('-');const d=new Date(parseInt(p[0],10),parseInt(p[1],10)-1+k,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+  _mrR(n){return Math.round((Number(n)||0)*100)/100;}
+  _mrMed(a){const v=a.filter(x=>x!==null&&x!==undefined&&isFinite(x)).slice().sort((x,y)=>x-y);if(!v.length)return null;const h=Math.floor(v.length/2);return v.length%2?v[h]:(v[h-1]+v[h])/2;}
+  // ตัวเลข LionFlow ของเดือน m — สูตรเดียวกับตารางรายรถ (หน้าประสิทธิภาพ) และรถร่วม (ภาพรวม/ส่งออก AP)
+  _mrLf(m){
+    const S=this.state;const R=x=>this._mrR(x);const n=v=>parseFloat(v)||0;
+    const isTrailer=t=>/หางพ่วง/.test(t.truckType||'')||String(t.truckType||'').startsWith('21');
+    const jobsM=(S.jobs||[]).filter(j=>j&&j.date&&String(j.date).startsWith(m)&&!j.deleted&&!j._deleted);
+    const byPlate={};jobsM.forEach(j=>{(byPlate[j.truckPlate]=byPlate[j.truckPlate]||[]).push(j);});
+    const sum=(js,f)=>js.reduce((s,j)=>s+n(j[f]),0);
+    const fixedFor=(plate,js,instDef)=>{let dc=((js||[]).find(j=>j.driverCode)||{}).driverCode;
+      if(!dc){const t0=(S.trucks||[]).find(x=>x.plate===plate);dc=t0?t0.assignedDriver:'';}
+      const d=(S.drivers||[]).find(x=>String(x.code)===String(dc));const o=(S.fixedOverrides||{})[plate+'|'+m]||{};const h=k=>o[k]!==undefined&&o[k]!=='';
+      return {sal:h('salary')?n(o.salary):n(d&&d.salary),soc:h('social')?n(o.social):n(d&&d.socialSecurity),inst:h('installment')?n(o.installment):instDef};};
+    const trucks=[];const co={trips:0,rev:0,fuel:0,litres:0,km:0,allow:0,toll:0,tire:0,repair:0,police:0,misc:0,regIns:0,sal:0,inst:0,soc:0,exp:0,net:0};
+    (S.trucks||[]).filter(t=>t.dept==='รถบริษัท'&&!t.retired&&!isTrailer(t)).forEach(t=>{
+      const js=byPlate[t.plate]||[];const f=fixedFor(t.plate,js,n(t.installment));
+      const x={plate:t.plate,trips:js.length,rev:sum(js,'revenue'),fuel:sum(js,'fuelBaht'),litres:sum(js,'fuelLiters'),km:sum(js,'distance'),allow:sum(js,'allowance'),toll:sum(js,'toll'),
+        tire:this._tireCostTruck(t,m)||0,repair:(this._woCostTruck(t,m)||0)+sum(js,'repair'),police:sum(js,'police'),misc:sum(js,'misc'),regIns:this._regInsCostTruck(t,m)||0,sal:f.sal,inst:f.inst,soc:f.soc};
+      x.exp=x.fuel+x.allow+x.toll+x.tire+x.repair+x.police+x.misc+x.regIns+x.sal+x.inst+x.soc;x.net=x.rev-x.exp;
+      if(!x.trips&&!x.exp)return;
+      Object.keys(co).forEach(k=>{co[k]+=x[k]||0;});
+      x.fixed=x.sal+x.inst+x.soc+x.regIns;
+      trucks.push(x);});
+    const subs=[];const sub={trips:0,rev:0,pay:0,margin:0};const fleets={};
+    (S.trucks||[]).filter(t=>/ร่วม/.test(String(t.dept||''))).forEach(t=>{const js=byPlate[t.plate]||[];if(!js.length)return;
+      const x={plate:t.plate,trips:js.length,rev:sum(js,'revenue'),pay:js.reduce((s,j)=>s+(this._ecSubCalc(j).gross||0),0),fleet:this._subFleetOf(t.plate,js)};
+      x.margin=x.rev-x.pay;subs.push(x);sub.trips+=x.trips;sub.rev+=x.rev;sub.pay+=x.pay;sub.margin+=x.margin;
+      const fk=x.fleet==='__none__'?'ไม่ระบุฟลีต':('ฟลีต'+x.fleet);const g=fleets[fk]||(fleets[fk]={fleet:fk,trips:0,rev:0,pay:0,margin:0});g.trips+=x.trips;g.rev+=x.rev;g.pay+=x.pay;g.margin+=x.margin;});
+    const cm={};jobsM.forEach(j=>{const k=String(j.customer||'').trim()||'ไม่ระบุลูกค้า';const c=cm[k]||(cm[k]={name:k,trips:0,rev:0});c.trips++;c.rev+=n(j.revenue);});
+    const totRev=co.rev+sub.rev;
+    const customers=Object.values(cm).sort((a,b)=>b.rev-a.rev).map(c=>({name:c.name,trips:c.trips,rev:R(c.rev),pct:totRev>0?R(c.rev/totRev*100):0}));
+    const rt=o=>{const r={};Object.keys(o).forEach(k=>{r[k]=typeof o[k]==='number'?R(o[k]):o[k];});return r;};
+    const coR=rt(co);coR.fuelPct=co.rev>0?R(co.fuel/co.rev*100):0;coR.netPct=co.rev>0?R(co.net/co.rev*100):0;coR.kmPerL=co.litres>0?R(co.km/co.litres):null;
+    const subR=rt(sub);subR.marginPct=sub.rev>0?R(sub.margin/sub.rev*100):0;
+    return {month:m,company:coR,sub:subR,totalRevenue:R(totRev),
+      trucks:trucks.map(x=>{const r=rt(x);r.fuelPct=x.rev>0?R(x.fuel/x.rev*100):null;r.kmPerL=x.litres>0?R(x.km/x.litres):null;r.allowPerTrip=x.trips?R(x.allow/x.trips):null;r.policeMiscPerTrip=x.trips?R((x.police+x.misc)/x.trips):null;r.repairTire=R(x.repair+x.tire);return r;}).sort((a,b)=>String(a.plate).localeCompare(String(b.plate),'th',{numeric:true})),
+      subTrucks:subs.map(x=>{const r=rt(x);r.fleet=x.fleet==='__none__'?'ไม่ระบุฟลีต':('ฟลีต'+x.fleet);r.marginPct=x.rev>0?R(x.margin/x.rev*100):null;return r;}).sort((a,b)=>a.margin-b.margin),
+      subFleets:Object.values(fleets).map(g=>{const r=rt(g);r.marginPct=g.rev>0?R(g.margin/g.rev*100):null;return r;}),
+      customers};}
+  // ยอดจากงบ EASY-ACC ที่บันทึกไว้ (ส่งเฉพาะยอดตามหมวด + บรรทัดที่ใช้เทียบ ไม่ส่งทุกบรรทัด)
+  _mrBooks(m){const sv=this.state.mrSaved||{};const pl=sv[m+'|pl'],bs=sv[m+'|bs'];const R=x=>this._mrR(x);
+    const ln=(s,c)=>{const l=s&&(s.lines||[]).find(x=>x.code===c);return l?R(l.amount):0;};
+    const out={month:m,hasPl:!!pl,hasBs:!!bs};
+    if(pl){const s=pl.summary||{};out.pl={coRevenue:R(s.coRev),coCost:R(s.coCost),coResult:R(s.coSeg),subRevenue:R(s.subRev),subCost:R(s.subCost),subResult:R(s.subSeg),
+      opex:R(s.opex),otherIncome:R(s.oInc),otherExpense:R(s.oExp),interest:ln(pl,'701'),tax:R(s.tax),operatingProfit:R(s.op),netProfit:R(s.net),
+      fuel_401_5:ln(pl,'401.5'),subPay_402_1:ln(pl,'402.1'),depreciation_401_85:ln(pl,'401.85'),officeSalary_601:ln(pl,'601')};
+      const rev=(s.coRev||0)+(s.subRev||0);out.pl.opexPctOfRevenue=rev>0?R(s.opex/rev*100):null;}
+    if(bs){const s=bs.summary||{};out.bs={cash:R(s.cash),bankNetInclOD:R(s.bank),cashAndBank:R((s.cash||0)+(s.bank||0)),receivables:R(s.ar),payables:R(s.ap),currentAssets:R(s.ca),currentLiabilities:R(s.cl),
+      longTermLiabilities:R(s.ll),equity:R(s.eq),currentRatio:s.cl?R(s.ca/s.cl):null,debtToEquity:s.eq?R(((s.cl||0)+(s.ll||0))/s.eq):null};
+      if(pl){const rev=(pl.summary.coRev||0)+(pl.summary.subRev||0);out.bs.receivableDays=rev>0?Math.round(s.ar/rev*30):null;}}
+    return out;}
+  // เงื่อนไขก่อนสรุป (บังคับ) + ข้อสังเกตข้อมูลไม่ครบ (ไม่บล็อก)
+  _mrGate(m){const sv=this.state.mrSaved||{};const hasPl=!!sv[m+'|pl'],hasBs=!!sv[m+'|bs'];const locked=this._plLocked(m);
+    const S=this.state;const js=(S.jobs||[]).filter(j=>j&&j.date&&String(j.date).startsWith(m)&&!j.deleted&&!j._deleted);
+    const notes=[];const noRev=js.filter(j=>!(parseFloat(j.revenue)>0)).length;if(noRev)notes.push('ใบงาน '+noRev+' ใบในเดือนนี้ยังไม่มีค่าขนส่ง (ราคา 0)');
+    const open=js.filter(j=>!j.documentTime&&!j.docsClosed).length;if(open)notes.push('ใบงาน '+open+' ใบยังไม่กดส่งเอกสาร (ยังไม่ปิดงาน)');
+    const lf=this._mrLf(m);const noFuel=lf.trucks.filter(t=>t.trips>0&&!(t.fuel>0)).map(t=>t.plate);if(noFuel.length)notes.push('รถบริษัทที่วิ่งแต่ไม่มีค่าน้ำมัน: '+noFuel.join(', '));
+    const unbilled=js.filter(j=>parseFloat(j.revenue)>0&&!this._blLines(j).some(l=>this._blLineInv(j,l))).length;if(unbilled)notes.push('ใบงาน '+unbilled+' ใบยังไม่ออกใบแจ้งหนี้');
+    if(m<LF_MR_START)notes.push('เดือนนี้ก่อน ต.ค. 2569 — LionFlow ยังใช้ไม่เต็มระบบ ตัวเลขฝั่ง LionFlow อาจไม่ครบ');
+    return {ok:hasPl&&hasBs&&locked,hasPl,hasBs,locked,notes};}
+  // กฎข้อผิดปกติ (สเปค §5) — แอปคำนวณทั้งหมด · ฐาน = มัธยฐาน 3 เดือนก่อน (เฉพาะเดือนตั้งแต่ ต.ค. 2569)
+  _mrAnomalies(m,lf,base,books,booksPrev,bsPrev){
+    const R=x=>this._mrR(x);const med=a=>this._mrMed(a);const A=[];
+    const add=(code,level,subject,metric,cur,b,impact,extra)=>A.push(Object.assign({code,level,subject,metric,current:cur===null?null:R(cur),baseline:b===null||b===undefined?null:R(b),impact_baht:impact===null||impact===undefined?null:Math.max(0,R(impact))},extra||{}));
+    const tb=(plate,f)=>base.map(b=>{const t=b.trucks.find(x=>x.plate===plate);return t&&t.trips>=5?t[f]:null;});
+    lf.trucks.forEach(t=>{
+      if(t.trips>=5){
+        const bk=med(tb(t.plate,'kmPerL'));if(t.kmPerL&&bk){const drop=(bk-t.kmPerL)/bk*100;if(drop>=5){const price=t.litres>0?t.fuel/t.litres:0;add('A1',drop>10?'red':'yellow',t.plate,'กม./ลิตร ต่ำกว่าฐานของคันนี้ '+R(drop)+'%',t.kmPerL,bk,(t.litres-t.km/bk)*price);}}
+        const bf=med(tb(t.plate,'fuelPct'));if(t.fuelPct!==null&&bf!==null){const d=t.fuelPct-bf;if(d>=3)add('A2',d>=5?'red':'yellow',t.plate,'ค่าน้ำมัน % ของรายได้ สูงกว่าฐาน '+R(d)+' จุด%',t.fuelPct,bf,d/100*t.rev);}
+        const ba=med(tb(t.plate,'allowPerTrip'));if(ba&&t.allowPerTrip){const d=(t.allowPerTrip-ba)/ba*100;if(d>=15)add('A7',d>=25?'red':'yellow',t.plate,'เบี้ยเลี้ยงต่อเที่ยว สูงกว่าฐาน '+R(d)+'%',t.allowPerTrip,ba,(t.allowPerTrip-ba)*t.trips);}
+      }
+      if(t.net<0){const pv=base[0]&&base[0].trucks.find(x=>x.plate===t.plate);add('A3',pv&&pv.net<0?'red':'yellow',t.plate,pv&&pv.net<0?'กำไรสุทธิรายคันติดลบ 2 เดือนติด':'กำไรสุทธิรายคันติดลบ',t.net,pv?pv.net:null,-t.net);}
+      const btr=med(base.map(b=>{const x=b.trucks.find(y=>y.plate===t.plate);return x?x.trips:0;}));
+      if(btr&&btr>=5&&t.trips<0.6*btr){const lvl=(t.trips===0||t.trips<0.3*btr)?'red':'yellow';add('A4',lvl,t.plate,'เที่ยววิ่งน้อยกว่าฐาน (ยังเสียค่างวด/เงินเดือน/ทะเบียน)',t.trips,btr,Math.max(0,t.fixed*(1-t.trips/btr)));}
+      const brt=med(base.map(b=>{const x=b.trucks.find(y=>y.plate===t.plate);return x?x.repairTire:null;}));
+      if(t.repairTire>0&&brt!==null){const over15=t.rev>0&&t.repairTire>0.15*t.rev;if((brt>0&&t.repairTire>2*brt)||over15){const lvl=(brt>0&&t.repairTire>3*brt)||over15?'red':'yellow';add('A5',lvl,t.plate,'ค่าซ่อม + ค่ายาง สูงกว่าฐาน',t.repairTire,brt,t.repairTire-brt);}}
+    });
+    const fleetPm=med(lf.trucks.filter(t=>t.trips>=5).map(t=>t.policeMiscPerTrip));
+    if(fleetPm)lf.trucks.filter(t=>t.trips>=5&&t.policeMiscPerTrip>1.5*fleetPm).forEach(t=>add('A6',t.policeMiscPerTrip>2*fleetPm?'red':'yellow',t.plate,'ค่าตำรวจ + เบ็ดเตล็ด ต่อเที่ยว สูงกว่ามัธยฐานทั้งกองรถ',t.policeMiscPerTrip,fleetPm,(t.policeMiscPerTrip-fleetPm)*t.trips));
+    lf.subFleets.forEach(g=>{const bm=med(base.map(b=>{const x=b.subFleets.find(y=>y.fleet===g.fleet);return x?x.marginPct:null;}));
+      if(g.marginPct===null)return;const drop=bm===null?0:bm-g.marginPct;
+      if(g.marginPct<5||drop>=2)add('B1',(g.marginPct<5||drop>=4)?'red':'yellow',g.fleet,'margin รถร่วม % ลดลงจากฐาน / ต่ำกว่า 5%',g.marginPct,bm,drop>0?drop/100*g.rev:null);});
+    lf.subTrucks.filter(x=>x.margin<0).forEach(x=>add('B2','red',x.plate+' ('+x.fleet+')','จ่ายรถร่วมมากกว่าที่เก็บลูกค้า (margin ติดลบ)',x.margin,null,-x.margin));
+    const top=lf.customers[0];if(top&&top.pct>40)add('C1',top.pct>50?'red':'yellow',top.name,'ลูกค้ารายเดียวคิดเป็น % ของรายได้ทั้งหมด',top.pct,null,null);
+    const bc={};base.forEach(b=>b.customers.forEach(c=>{(bc[c.name]=bc[c.name]||[]).push(c.rev);}));
+    Object.keys(bc).map(k=>({name:k,b:med(bc[k].concat(Array(Math.max(0,base.length-bc[k].length)).fill(0)))})).sort((a,b)=>b.b-a.b).slice(0,5).forEach(c=>{
+      const cur=(lf.customers.find(x=>x.name===c.name)||{rev:0}).rev;if(c.b>0){const d=(c.b-cur)/c.b*100;if(d>=15)add('C2',d>=25?'red':'yellow',c.name,'รายได้ลูกค้ารายใหญ่ลดลงจากฐาน '+R(d)+'%',cur,c.b,c.b-cur);}});
+    if(books.pl){const p=books.pl;
+      const cmp=(code,label,a,b,y,r,abs)=>{const d=a-b;const pc=b?Math.abs(d)/Math.abs(b)*100:(a?100:0);if(pc>y||(abs&&Math.abs(d)>abs&&pc>y))add(code,(pc>r||(abs&&Math.abs(d)>abs))?'red':'yellow','LionFlow เทียบงบ',label+' ต่างกัน '+R(pc)+'%',a,b,Math.abs(d),{lionflow:R(a),books:R(b),diff:R(d)});};
+      cmp('D1','รายได้ค่าบรรทุกรถบริษัท (LionFlow เทียบ 401)',lf.company.rev,p.coRevenue,0.5,1,20000);
+      cmp('D1','ค่าบรรทุกรถร่วม (LionFlow เทียบ 402)',lf.sub.rev,p.subRevenue,0.5,1,20000);
+      cmp('D2','ค่าน้ำมันรถบริษัท (LionFlow เทียบ 401.5)',lf.company.fuel,p.fuel_401_5,2,5,0);
+      cmp('D3','ค่าบรรทุกจ่ายรถร่วม (LionFlow เทียบ 402.1)',lf.sub.pay,p.subPay_402_1,0.5,1,0);
+      const bo=med(booksPrev.map(b=>b.pl?b.pl.opexPctOfRevenue:null));if(bo!==null&&p.opexPctOfRevenue!==null){const d=p.opexPctOfRevenue-bo;if(d>=1)add('D4',d>=2?'red':'yellow','ค่าใช้จ่ายบริหาร','ค่าใช้จ่ายบริหาร % ของรายได้ สูงกว่าฐาน '+R(d)+' จุด%',p.opexPctOfRevenue,bo,d/100*(p.coRevenue+p.subRevenue));}
+      const bn=med(booksPrev.map(b=>b.pl?b.pl.netProfit:null));
+      if(p.netProfit<0)add('D5','red','กำไรสุทธิตามงบ','กำไรสุทธิตามงบติดลบ',p.netProfit,bn,bn!==null?bn-p.netProfit:-p.netProfit);
+      else if(bn>0){const d=(bn-p.netProfit)/bn*100;if(d>=20)add('D5',d>=40?'red':'yellow','กำไรสุทธิตามงบ','กำไรสุทธิลดลงจากฐาน '+R(d)+'%',p.netProfit,bn,bn-p.netProfit);}}
+    if(books.bs){const s=books.bs;const pv=bsPrev[0]&&bsPrev[0].bs;
+      if(pv){const d=pv.cashAndBank-s.cashAndBank;const pv2=bsPrev[1]&&bsPrev[1].bs;
+        const red=s.cashAndBank<0&&s.cashAndBank<pv.cashAndBank&&pv2&&pv.cashAndBank<pv2.cashAndBank;
+        if(red||d>300000)add('E1',red?'red':'yellow','เงินสด + เงินฝาก (รวม OD)',red?'ติดลบมากขึ้น 2 เดือนติด':'ลดลงจากเดือนก่อนเกิน 300,000',s.cashAndBank,pv.cashAndBank,d);}
+      if(s.receivableDays!==null&&s.receivableDays>60)add('E2',s.receivableDays>75?'red':'yellow','ลูกหนี้','อายุลูกหนี้โดยประมาณ (วัน)',s.receivableDays,null,null);
+      if(s.currentRatio!==null&&s.currentRatio<1.2)add('E3',s.currentRatio<1?'red':'yellow','สภาพคล่อง','สินทรัพย์หมุนเวียน ÷ หนี้สินหมุนเวียน (เท่า)',s.currentRatio,null,null);
+      if(pv&&s.debtToEquity!==null&&pv.debtToEquity!==null&&s.debtToEquity>pv.debtToEquity){const eqDown=bsPrev.length>=3&&bsPrev.every((b,i)=>b.bs&&(i===0?s.equity<b.bs.equity:bsPrev[i-1].bs.equity<b.bs.equity));
+        add('E4',eqDown?'red':'yellow','หนี้สินต่อทุน',eqDown?'ส่วนของผู้ถือหุ้นลดลงต่อเนื่อง 3 เดือน':'หนี้สินรวม ÷ ส่วนของผู้ถือหุ้น เพิ่มขึ้นจากเดือนก่อน',s.debtToEquity,pv.debtToEquity,null);}}
+    return A.sort((a,b)=>(a.level===b.level?0:(a.level==='red'?-1:1))||((b.impact_baht||0)-(a.impact_baht||0)));}
+  // ชุดตัวเลขทั้งหมดของเดือน m ที่ส่งให้ AI และเก็บไว้ในรายงาน
+  _mrNumbers(m){
+    const prev=[1,2,3].map(k=>this._mrAddM(m,-k));const lf=this._mrLf(m);
+    const base=prev.filter(x=>x>=LF_MR_START).map(x=>this._mrLf(x));
+    const ly=this._mrAddM(m,-12);const books=this._mrBooks(m);const booksPrev=prev.map(x=>this._mrBooks(x)).filter(b=>b.hasPl||b.hasBs);
+    const bsPrev=prev.map(x=>this._mrBooks(x)).filter(b=>b.hasBs);const booksLy=this._mrBooks(ly);
+    const brief=x=>x&&{month:x.month,company:x.company,sub:x.sub,totalRevenue:x.totalRevenue};
+    const anomalies=this._mrAnomalies(m,lf,base,books,booksPrev.filter(b=>b.hasPl),bsPrev);
+    const gate=this._mrGate(m);
+    return {numbers:{month:m,lionflow:lf,lionflowPrevMonth:prev[0]>=LF_MR_START?brief(this._mrLf(prev[0])):null,lionflowSameMonthLastYear:ly>=LF_MR_START?brief(this._mrLf(ly)):null,
+        lionflowBaselineMonths:base.map(b=>b.month),books,booksPrevMonths:booksPrev,booksSameMonthLastYear:(booksLy.hasPl||booksLy.hasBs)?booksLy:null,
+        baselineNote:base.length<3?('ฐานข้อมูลน้อย: มีข้อมูล LionFlow ย้อนหลังแค่ '+base.length+' เดือน (เริ่มใช้เต็มระบบ ต.ค. 2569)'):''},
+      anomalies,notes:gate.notes};}
+  // ตัวเลขหลักที่ใช้เทียบว่า "ข้อมูลถูกแก้หลังสรุป" (สเปค §8)
+  _mrKeyFigures(num){const f={};if(!num)return f;const lf=num.lionflow||{};const c=lf.company||{},s=lf.sub||{};
+    f['รายได้รถบริษัท (LionFlow)']=c.rev;f['ค่าใช้จ่ายรถบริษัท (LionFlow)']=c.exp;f['ค่าน้ำมันรถบริษัท (LionFlow)']=c.fuel;f['จำนวนเที่ยวรถบริษัท']=c.trips;
+    f['รายได้รถร่วม (LionFlow)']=s.rev;f['ค่าจ้างรถร่วม (LionFlow)']=s.pay;
+    const p=(num.books||{}).pl;if(p){f['กำไรสุทธิตามงบ']=p.netProfit;f['รายได้ 401 ตามงบ']=p.coRevenue;}
+    (lf.trucks||[]).forEach(t=>{f['กำไรสุทธิ '+t.plate]=t.net;});return f;}
+  _mrStaleDiffs(rep){if(!rep||!rep.numbers)return [];const old=this._mrKeyFigures(rep.numbers);const now=this._mrKeyFigures(this._mrNumbers(rep.month).numbers);const out=[];
+    Object.keys(Object.assign({},old,now)).forEach(k=>{const a=old[k],b=now[k];if(a===undefined&&b===undefined)return;if(Math.abs((Number(a)||0)-(Number(b)||0))>0.01)out.push({k,a:a===undefined?null:a,b:b===undefined?null:b});});return out;}
+  async _mrLoadReports(){if(!COMPANY_ID||!this._mrCan())return;
+    try{const r=await fetch(SB_REST+'/monthly_reports?company_id=eq.'+encodeURIComponent(COMPANY_ID)+'&select=id,month,version,numbers,anomalies,notes,report,check_result,model,created_by_name,created_at&order=month.desc,version.desc&limit=200',{headers:SB_HEADERS});
+      if(!r.ok){this.setState({mrRepErr:r.status===404?'ยังไม่ได้รัน SQL สร้างตาราง monthly_reports':('โหลดรายงานไม่ได้ (HTTP '+r.status+')')});return;}
+      const rows=await r.json();this.setState({mrReports:Array.isArray(rows)?rows:[],mrRepErr:''});}catch(e){this.setState({mrRepErr:'โหลดรายงานไม่ได้: '+((e&&e.message)||e)});}}
+  mrRunAi=async(mm)=>{const m=typeof mm==='string'?mm:this.state.mrAiMonth;if(!m||this.state.mrAiBusy||!this._mrCan())return;
+    const g=this._mrGate(m);if(!g.ok){this.setState({mrAiErr:'ยังสรุปไม่ได้ — ต้องมีงบกำไรขาดทุน + งบดุลของเดือนนี้ และปิดงวดบัญชีเดือนนี้ก่อน'});return;}
+    if(!COMPANY_ID){this.setState({mrAiErr:'ยังไม่ได้เข้าระบบบริษัท'});return;}
+    const pk=this._mrNumbers(m);this.setState({mrAiBusy:true,mrAiErr:''});
+    try{const r=await fetch(SUPABASE_URL+'/functions/v1/mreport-ai',{method:'POST',headers:SB_HEADERS,body:JSON.stringify({month:m,numbers:pk.numbers,anomalies:pk.anomalies,notes:pk.notes})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.ok)throw new Error(j.error||('HTTP '+r.status+(r.status===404?' — ยังไม่ได้ deploy Edge Function mreport-ai':'')));
+      const ver=1+Math.max(0,...(this.state.mrReports||[]).filter(x=>x.month===m).map(x=>x.version||0));
+      const ins=await fetch(SB_REST+'/monthly_reports',{method:'POST',headers:{...SB_HEADERS,'Content-Type':'application/json',Prefer:'return=minimal'},
+        body:JSON.stringify({company_id:COMPANY_ID,month:m,version:ver,numbers:pk.numbers,anomalies:pk.anomalies,notes:pk.notes,report:j.report,check_result:j.check||null,model:j.model||'',usage:j.usage||null,created_by_name:(this.state.auth||{}).name||''})});
+      if(!ins.ok)throw new Error('บันทึกรายงานไม่ได้ (HTTP '+ins.status+') '+(await ins.text()).slice(0,160));
+      await this._mrLoadReports();this.setState({mrAiBusy:false,mrViewId:null});}
+    catch(e){this.setState({mrAiBusy:false,mrAiErr:'สรุปไม่สำเร็จ: '+((e&&e.message)||e)});}};
   _mrCan(){const a=this.state.auth||{};if(a.role==='admin')return true;const s=Array.isArray(a.sections)?a.sections:[];return s.indexOf('mreport')>=0;}
-  mrGo=()=>{this.setState({section:'mreport'});this.scrollMain();this._mrLoadCoa();this._mrLoadSaved();};
+  mrGo=()=>{this.setState({section:'mreport'});this.scrollMain();this._mrLoadCoa();this._mrLoadSaved();this._mrLoadReports();};
   async _mrLoadCoa(){if(!COMPANY_ID||!this._mrCan())return;
     try{const r=await fetch(SB_REST+'/events?company_id=eq.'+encodeURIComponent(COMPANY_ID)+'&id=eq.__acctcoa__&select=data',{headers:SB_HEADERS});
       if(r&&r.ok){const j=await r.json();const d=j&&j[0]&&j[0].data;if(d&&Array.isArray(d.items))this.setState({mrCoa:d.items,mrCoaAt:d.at||'',mrCoaBy:d.by||''});}}catch(e){}}
@@ -18161,7 +18386,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
           chipText:String(r.ecPosted||'').trim()?'ส่งแล้ว':'ยังไม่ส่ง',
           chipStyle:String(r.ecPosted||'').trim()?this.chip('#067647','#ecfdf3'):this.chip('#b54708','#fffaeb'),
           onDelete:()=>this.shDeleteRow(r.id)}))}));}
-    // ---- สรุปผลงานรายเดือน (v.2026-12-13b) · ขั้นที่ 1: ผังบัญชี + ตรวจงบ EASY-ACC ----
+    // ---- สรุปผลงานรายเดือน (v.2026-12-13c) · ขั้นที่ 1: ผังบัญชี + ตรวจงบ EASY-ACC ----
     {const _mc=this._mrCan();out.canMReport=_mc;out.isMReport=S.section==='mreport'&&_mc;
       out.navMrStyle='width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;margin-bottom:2px;border:none;border-radius:8px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;'+(out.isMReport?'background:rgba(47,111,176,.22);color:#fff;':'background:transparent;color:#cdd7e1;');
       out.onGoMReport=this.mrGo;
@@ -18185,6 +18410,41 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
         out.mrYears=yrs.map(y=>({label:'ปี '+(parseInt(y,10)+543),style:_tab(y===yCur),onClick:()=>this.setState({mrYear:y})}));
         out.mrTabPlStyle=_tab(kind==='pl');out.mrTabBsStyle=_tab(kind==='bs');
         out.onMrTabPl=()=>this.setState({mrTab:'pl'});out.onMrTabBs=()=>this.setState({mrTab:'bs'});out.onMrExport=this.mrExportXlsx;
+        // ④ AI สรุปผลงาน
+        {const _sv=S.mrSaved||{};const _ms={};Object.keys(_sv).forEach(k=>{_ms[k.slice(0,7)]=1;});(S.mrReports||[]).forEach(r=>{_ms[r.month]=1;});
+          const _months=Object.keys(_ms).sort().reverse();const _am=(S.mrAiMonth&&_months.indexOf(S.mrAiMonth)>=0)?S.mrAiMonth:(_months[0]||'');
+          out.mrAiMonth=_am;out.mrAiMonthOptions=_months.map(m=>({value:m,label:_mTh(m)}));
+          out.onMrAiMonth=(e)=>this.setState({mrAiMonth:e.target.value,mrViewId:null,mrAiErr:''});
+          out.onMrRunAi=()=>this.mrRunAi(_am);
+          let _g={ok:false,hasPl:false,hasBs:false,locked:false,notes:[]};let _an=[];
+          if(_am){const _refs=[_am,S.jobs,S.trucks,S.drivers,_sv,S.periodLock,S.fixedOverrides,S.tireMoves,S.workOrders];const _same=Array.isArray(this._mrPkRefs)&&this._mrPkRefs.length===_refs.length&&_refs.every((x,i)=>x===this._mrPkRefs[i]);
+            if(!_same){this._mrPkRefs=_refs;this._mrPkVer=(this._mrPkVer||0)+1;
+              try{this._mrPkGate=this._mrGate(_am);this._mrPkAnom=this._mrNumbers(_am).anomalies;}catch(err){this._mrPkGate={ok:false,hasPl:false,hasBs:false,locked:false,notes:['คำนวณตัวเลขไม่ได้: '+((err&&err.message)||err)]};this._mrPkAnom=[];}}
+            _g=this._mrPkGate;_an=this._mrPkAnom;}
+          const _chip=(ok,t)=>({text:(ok?'✅ ':'⛔ ')+t,style:'display:inline-block;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;'+(ok?'background:#ecfdf3;color:#067647;':'background:#fef3f2;color:#b42318;')});
+          out.mrGateItems=_am?[_chip(_g.hasPl,'งบกำไรขาดทุน'),_chip(_g.hasBs,'งบดุล'),_chip(_g.locked,'ปิดงวดบัญชีเดือนนี้แล้ว')]:[];
+          const _busy=!!S.mrAiBusy;out.mrAiDisabled=!_g.ok||_busy;
+          out.mrAiBtnText=_busy?'⏳ AI กำลังเขียน…':'🤖 ให้ AI สรุปผลงาน';
+          out.mrAiBtnStyle='padding:9px 16px;border:none;border-radius:9px;font-family:inherit;font-size:13.5px;font-weight:700;'+((!_g.ok||_busy)?'background:#e4e7ec;color:#98a2b3;cursor:not-allowed;':'background:#6941c6;color:#fff;cursor:pointer;');
+          out.mrAiErr=S.mrAiErr||'';out.mrAiHasErr=!!S.mrAiErr;out.mrRepErr=S.mrRepErr||'';out.mrRepHasErr=!!S.mrRepErr;
+          out.mrNotes=(_g.notes||[]).map(t=>({t}));out.mrHasNotes=out.mrNotes.length>0;
+          const _nf=v=>v===null||v===undefined?'—':_f(v);
+          out.mrAnomCount=_an.length;out.mrAnoms=_an.map(a=>({code:a.code,subject:a.subject,metric:a.metric,cur:_nf(a.current),base:_nf(a.baseline),impact:a.impact_baht?_f(a.impact_baht):'—',
+            lvStyle:'padding:6px 8px;font-weight:800;'+(a.level==='red'?'color:#b42318;':'color:#b54708;')}));
+          // รายงานที่บันทึกไว้ของเดือนที่เลือก (ล่าสุดก่อน)
+          const _reps=(S.mrReports||[]).filter(r=>r.month===_am).sort((a,b)=>b.version-a.version);
+          const _rep=_reps.find(r=>r.id===S.mrViewId)||_reps[0]||null;out.mrHasReport=!!_rep;
+          out.mrRepVersions=_reps.length>1?_reps.map(r=>({label:'v'+r.version,onClick:()=>this.setState({mrViewId:r.id}),style:'padding:5px 10px;border-radius:8px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;'+(r===_rep?'background:#2f6fb0;color:#fff;border:1px solid #2f6fb0;':'background:#fff;color:#475467;border:1px solid #d0d5dd;')})):[];
+          if(_rep){const R0=_rep.report||{};
+            out.mrRep={monthText:_mTh(_rep.month),headline:R0.headline||'',meta:'ฉบับที่ '+_rep.version+' · '+new Date(_rep.created_at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})+(_rep.created_by_name?(' · โดย '+_rep.created_by_name):'')+(_rep.model?(' · '+_rep.model):'')};
+            out.mrRepSections=[{title:'ภาพรวม',text:R0.overview},{title:'รถบริษัทและรถร่วม',text:R0.trucks},{title:'ลูกค้า',text:R0.customers},{title:'งบการเงิน (EASY-ACC)',text:R0.books}].filter(s=>s.text);
+            out.mrRepObs=(R0.observations||[]).map(o=>({badge:o.level==='red'?'🔴':'🟡',title:o.title+(o.code?(' ('+o.code+')'):''),detail:o.detail,
+              boxStyle:'padding:10px 12px;border-radius:10px;margin-bottom:8px;'+(o.level==='red'?'background:#fef3f2;border:1px solid #fecdca;color:#b42318;':'background:#fffaeb;border:1px solid #fedf89;color:#b54708;')}));
+            out.mrRepRecs=(R0.recommendations||[]).map((t,i)=>({n:i+1,t}));
+            const ck=_rep.check_result;out.mrRepNumWarn=!!(ck&&ck.ok===false&&(ck.unknown||[]).length);out.mrRepNumWarnText=ck&&ck.unknown?ck.unknown.join(', '):'';
+            if(this._mrStaleKey!==_rep.id+'|'+this._mrPkVer){this._mrStaleKey=_rep.id+'|'+this._mrPkVer;try{this._mrStale=this._mrStaleDiffs(_rep);}catch(_){this._mrStale=[];}}
+            out.mrRepStale=this._mrStale.length>0;out.mrRepStaleRows=this._mrStale.slice(0,12).map(d=>({t:d.k+': '+_nf(d.a)+' → '+_nf(d.b)}));}
+          else{out.mrRep={monthText:'',headline:'',meta:''};out.mrRepSections=[];out.mrRepObs=[];out.mrRepRecs=[];out.mrRepNumWarn=false;out.mrRepNumWarnText='';out.mrRepStale=false;out.mrRepStaleRows=[];}}
         const g=yCur?this._mrGrid(kind,yCur):null;const has=!!(g&&g.have.some(Boolean));out.mrHasGrid=has;out.mrNoGrid=!has;
         if(has){const be2=String(parseInt(yCur,10)+543).slice(2);const saved=S.mrSaved||{};
           const n=g.have.filter(Boolean).length;
