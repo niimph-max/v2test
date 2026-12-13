@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-13d · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-13e · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -528,7 +528,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-13d</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-13e</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -5167,7 +5167,7 @@
     </div>
     </sc-if>
     <!-- ===== ใบเสนอราคาลูกค้าประจำ (หลายเส้นทาง / เรทประจำ) v.2026-12-01b ===== -->
-    <!-- ★ v.2026-12-13d: สรุปผลงานรายเดือน — ขั้นที่ 1 ผังบัญชี + ตรวจงบ EASY-ACC (.xls) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md -->
+    <!-- ★ v.2026-12-13e: สรุปผลงานรายเดือน — ขั้นที่ 1 ผังบัญชี + ตรวจงบ EASY-ACC (.xls) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md -->
     <sc-if value="{{ isMReport }}" hint-placeholder-val="{{ false }}">
     <div style="padding:26px 30px 60px;">
       <div style="margin-bottom:16px;">
@@ -5319,7 +5319,13 @@
         <sc-for list="{{ mrRepSections }}" as="s" hint-placeholder-count="4">
         <div style="margin-top:16px;">
           <div style="font-size:14px;font-weight:800;color:#16263a;margin-bottom:5px;">{{ s.title }}</div>
-          <div style="font-size:14px;color:#344054;line-height:1.75;white-space:pre-wrap;">{{ s.text }}</div>
+          <sc-if value="{{ s.hasText }}" hint-placeholder-val="{{ true }}"><div style="font-size:14px;color:#344054;line-height:1.7;white-space:pre-wrap;">{{ s.text }}</div></sc-if>
+          <sc-for list="{{ s.points }}" as="p" hint-placeholder-count="3">
+          <div style="display:flex;flex-wrap:wrap;column-gap:12px;row-gap:2px;align-items:baseline;padding:7px 0;border-top:1px solid #f2f4f7;font-size:13.5px;line-height:1.6;">
+            <div style="flex:0 0 190px;font-weight:700;color:#16263a;">{{ p.label }}</div>
+            <div style="flex:1 1 280px;color:#344054;">{{ p.text }}</div>
+          </div>
+          </sc-for>
         </div>
         </sc-for>
         <div style="margin-top:18px;font-size:14px;font-weight:800;color:#16263a;margin-bottom:6px;">ข้อสังเกต</div>
@@ -9846,7 +9852,7 @@ const INSPECT_VEH=[
 const INSPECT_DRIVER=['วัดแอลกอฮอล์ = 0.00','พักผ่อน ≥ 8 ชม. ก่อนขับ','ชั่วโมงขับสะสม < 8 ชม./วัน','ใบขับขี่ ท.2 ไม่หมดอายุ','สุขภาพพร้อม / ไม่มีอาการป่วย'];
 const INSPECT_CUST=['สวม PPE ครบ (หมวก/รองเท้าเซฟตี้)','เสื้อสะท้อนแสง','ผ้าใบคลุมสินค้า / สายรัด'];
 
-// ===== งบจาก EASY-ACC (.xls รุ่นเก่า BIFF8/BIFF5) — ตัวอ่าน .xls + แยกงบ pl/BS + ผังบัญชี · v.2026-12-13d =====
+// ===== งบจาก EASY-ACC (.xls รุ่นเก่า BIFF8/BIFF5) — ตัวอ่าน .xls + แยกงบ pl/BS + ผังบัญชี · v.2026-12-13e =====
 // ไฟล์ EASY-ACC เป็น .xls เก็บตัวเลขเป็นข้อความ ไม่มีรหัสบัญชี → ใช้ผังบัญชี (รหัสบัญชี.xls) แปลงชื่อบรรทัดเป็นรหัส แล้วตรวจยอดกับบรรทัดรวมในไฟล์เอง
 // สเปค: docs/SPEC_สรุปผลงานรายเดือน.md ข้อ 4A
 function lfReadXls(ab){
@@ -14645,12 +14651,12 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   }
   // v.2026-12-01d: สิทธิ์ของตัวเอง 'quotes' (ตั้งที่ ตั้งค่า › สิทธิ์การเข้าถึง) — เดิมเช็ค orders/customers แต่ auth.sections เก็บคีย์กลุ่ม (dispatch/accounting) จึงเห็นแค่ admin
   _rqCan(){const a=this.state.auth||{};if(a.role==='admin')return true;const s=Array.isArray(a.sections)?a.sections:[];return s.indexOf('quotes')>=0;}
-  // ===== สรุปผลงานรายเดือน (v.2026-12-13d) — ผังบัญชี + งบ EASY-ACC รายเดือน =====
+  // ===== สรุปผลงานรายเดือน (v.2026-12-13e) — ผังบัญชี + งบ EASY-ACC รายเดือน =====
   // สิทธิ์ของตัวเอง 'mreport' (admin เห็นเสมอ) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md
   // ผังบัญชี: events แถว __acctcoa__ {items,at,by,file} (ชื่อบัญชีอย่างเดียว ไม่มียอดเงิน)
   // งบ: ตาราง monthly_statements (sql/supabase_mt_15_monthly_statements.sql) — RLS อ่าน/บันทึกได้เฉพาะ admin หรือ mreport
   //     อัปซ้ำเดือนเดิม = แถวใหม่ (เก็บประวัติ) · แอปใช้แถวล่าสุดของ (เดือน, ชนิด) · ไม่เก็บ localStorage
-  // ===== สรุปผลงานรายเดือนด้วย AI (v.2026-12-13d) — สเปค docs/SPEC_สรุปผลงานรายเดือน.md §3–§8 =====
+  // ===== สรุปผลงานรายเดือนด้วย AI (v.2026-12-13e) — สเปค docs/SPEC_สรุปผลงานรายเดือน.md §3–§8 =====
   // หลัก: ตัวเลขทุกตัวแอปคำนวณ (สูตรเดียวกับหน้าประสิทธิภาพ) · AI แค่เลือกข้อผิดปกติและเขียนเป็นภาษาคน
   // กดสรุปได้เมื่อ: มีงบ pl + BS ของเดือนนั้น และปิดงวดบัญชีเดือนนั้นแล้ว (_plLocked) · รายงานเก็บตาราง monthly_reports
   // Edge Function: mreport-ai (edge/mreport-ai.ts) · API key อยู่ใน Supabase secrets ไม่อยู่ในแอป
@@ -18386,7 +18392,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
           chipText:String(r.ecPosted||'').trim()?'ส่งแล้ว':'ยังไม่ส่ง',
           chipStyle:String(r.ecPosted||'').trim()?this.chip('#067647','#ecfdf3'):this.chip('#b54708','#fffaeb'),
           onDelete:()=>this.shDeleteRow(r.id)}))}));}
-    // ---- สรุปผลงานรายเดือน (v.2026-12-13d) · ขั้นที่ 1: ผังบัญชี + ตรวจงบ EASY-ACC ----
+    // ---- สรุปผลงานรายเดือน (v.2026-12-13e) · ขั้นที่ 1: ผังบัญชี + ตรวจงบ EASY-ACC ----
     {const _mc=this._mrCan();out.canMReport=_mc;out.isMReport=S.section==='mreport'&&_mc;
       out.navMrStyle='width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;margin-bottom:2px;border:none;border-radius:8px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;'+(out.isMReport?'background:rgba(47,111,176,.22);color:#fff;':'background:transparent;color:#cdd7e1;');
       out.onGoMReport=this.mrGo;
@@ -18437,7 +18443,8 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
           out.mrRepVersions=_reps.length>1?_reps.map(r=>({label:'v'+r.version,onClick:()=>this.setState({mrViewId:r.id}),style:'padding:5px 10px;border-radius:8px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;'+(r===_rep?'background:#2f6fb0;color:#fff;border:1px solid #2f6fb0;':'background:#fff;color:#475467;border:1px solid #d0d5dd;')})):[];
           if(_rep){const R0=_rep.report||{};
             out.mrRep={monthText:_mTh(_rep.month),headline:R0.headline||'',meta:'ฉบับที่ '+_rep.version+' · '+new Date(_rep.created_at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})+(_rep.created_by_name?(' · โดย '+_rep.created_by_name):'')+(_rep.model?(' · '+_rep.model):'')};
-            out.mrRepSections=[{title:'ภาพรวม',text:R0.overview},{title:'รถบริษัทและรถร่วม',text:R0.trucks},{title:'ลูกค้า',text:R0.customers},{title:'งบการเงิน (EASY-ACC)',text:R0.books}].filter(s=>s.text);
+            const _sec=(title,v)=>{if(!v)return null;if(typeof v==='string')return {title,text:v,hasText:true,points:[]};const pts=(v.points||[]).map(p=>({label:p.label||'',text:p.text||''}));return {title,text:v.lead||'',hasText:!!v.lead,points:pts};};
+            out.mrRepSections=[_sec('ภาพรวม',R0.overview),_sec(R0.subs?'รถบริษัท':'รถบริษัทและรถร่วม',R0.trucks),_sec('รถร่วม',R0.subs),_sec('ลูกค้า',R0.customers),_sec('งบการเงิน (EASY-ACC)',R0.books)].filter(Boolean);
             out.mrRepObs=(R0.observations||[]).map(o=>({badge:o.level==='red'?'🔴':'🟡',title:o.title+(o.code?(' ('+o.code+')'):''),detail:o.detail,
               boxStyle:'padding:10px 12px;border-radius:10px;margin-bottom:8px;'+(o.level==='red'?'background:#fef3f2;border:1px solid #fecdca;color:#b42318;':'background:#fffaeb;border:1px solid #fedf89;color:#b54708;')}));
             out.mrRepRecs=(R0.recommendations||[]).map((t,i)=>({n:i+1,t}));
