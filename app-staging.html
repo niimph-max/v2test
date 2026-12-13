@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-13e · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-13f · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -244,11 +244,6 @@
       <button onClick="{{ onGoDashboard }}" style="{{ navDashStyle }}">
         <span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">🏠</span>ภาพรวมระบบ</span>
         <sc-if value="{{ canJobs }}" hint-placeholder-val="{{ true }}"><span title="ใบงานวันนี้" style="{{ navDashBadge }}">{{ navDashTodayCount }}</span></sc-if>
-      </button>
-      </sc-if>
-      <sc-if value="{{ canMReport }}" hint-placeholder-val="{{ false }}">
-      <button onClick="{{ onGoMReport }}" style="{{ navMrStyle }}">
-        <span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">📊</span>สรุปผลงานรายเดือน</span>
       </button>
       </sc-if>
       <sc-if value="{{ gpsEnabled }}" hint-placeholder-val="{{ true }}">
@@ -326,13 +321,6 @@
           </sc-for>
         </div>
       </sc-if>
-      </sc-if>
-
-      <sc-if value="{{ canPeriodLock }}" hint-placeholder-val="{{ false }}">
-      <button onClick="{{ onGoPeriodLock }}" style="{{ navPlStyle }}">
-        <span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">🔒</span>ปิดงวดบัญชี</span>
-        <sc-if value="{{ plHasPending }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:700;padding:1px 8px;border-radius:11px;background:#E8A33D;color:#16263a;">{{ plPendingCount }}</span></sc-if>
-      </button>
       </sc-if>
 
       <sc-if value="{{ canTireGroup }}" hint-placeholder-val="{{ false }}">
@@ -479,12 +467,25 @@
       <button onClick="{{ onGoBillGir }}" style="{{ navBillFormStyle }}"><span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">🟠</span>ฟอร์ม GIR · การ์เดียน</span><span style="font-size:11px;color:#6f8499;">↗</span></button>
       <button onClick="{{ onGoBillTata }}" style="{{ navBillFormStyle }}"><span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">🔵</span>ฟอร์ม TATA · ทาทา สตีล</span><span style="font-size:11px;color:#6f8499;">↗</span></button>
       </sc-if>
-      <sc-if value="{{ showEcacc }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ showAcctGroup }}" hint-placeholder-val="{{ false }}">
       <div style="margin-top:16px;padding:0 8px 7px;font-size:10.5px;letter-spacing:.08em;color:#6f8499;font-weight:600;">ระบบ ECACC</div>
+      <sc-if value="{{ showEcacc }}" hint-placeholder-val="{{ false }}">
       <button onClick="{{ onGoBilling }}" style="{{ navBillingStyle }}"><span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">🧾</span>ใบวางบิล/ใบแจ้งหนี้</span></button>
       <button onClick="{{ onGoAcctExport }}" style="{{ navEcStyle }}"><span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">⤓</span>ส่งออกเข้า EASY-ACC</span></button>
       <button onClick="{{ onGoFuelCr }}" style="{{ navFuelCrStyle }}"><span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">⛽</span>ลูกหนี้ค่าน้ำมันรถร่วม (PT)</span></button>
       <button onClick="{{ onGoFuelSh }}" style="{{ navFuelShStyle }}"><span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">🐚</span>ค่าน้ำมันเชลล์ (เจ้าหนี้)</span></button>
+      </sc-if>
+      <sc-if value="{{ canPeriodLock }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ onGoPeriodLock }}" style="{{ navPlStyle }}">
+        <span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">🔒</span>ปิดงวดบัญชี</span>
+        <sc-if value="{{ plHasPending }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:700;padding:1px 8px;border-radius:11px;background:#E8A33D;color:#16263a;">{{ plPendingCount }}</span></sc-if>
+      </button>
+      </sc-if>
+      <sc-if value="{{ canMReport }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ onGoMReport }}" style="{{ navMrStyle }}">
+        <span style="display:flex;align-items:center;gap:8px;"><span style="font-size:13px;">📊</span>สรุปผลงานรายเดือน</span>
+      </button>
+      </sc-if>
       </sc-if>
       <sc-if value="{{ canSettings }}" hint-placeholder-val="{{ false }}">
       <div style="margin-top:16px;padding:0 8px 7px;font-size:10.5px;letter-spacing:.08em;color:#6f8499;font-weight:600;">ตั้งค่า</div>
@@ -528,7 +529,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-13e</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-13f</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -5167,7 +5168,7 @@
     </div>
     </sc-if>
     <!-- ===== ใบเสนอราคาลูกค้าประจำ (หลายเส้นทาง / เรทประจำ) v.2026-12-01b ===== -->
-    <!-- ★ v.2026-12-13e: สรุปผลงานรายเดือน — ขั้นที่ 1 ผังบัญชี + ตรวจงบ EASY-ACC (.xls) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md -->
+    <!-- ★ v.2026-12-13f: สรุปผลงานรายเดือน — ขั้นที่ 1 ผังบัญชี + ตรวจงบ EASY-ACC (.xls) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md -->
     <sc-if value="{{ isMReport }}" hint-placeholder-val="{{ false }}">
     <div style="padding:26px 30px 60px;">
       <div style="margin-bottom:16px;">
@@ -9852,7 +9853,7 @@ const INSPECT_VEH=[
 const INSPECT_DRIVER=['วัดแอลกอฮอล์ = 0.00','พักผ่อน ≥ 8 ชม. ก่อนขับ','ชั่วโมงขับสะสม < 8 ชม./วัน','ใบขับขี่ ท.2 ไม่หมดอายุ','สุขภาพพร้อม / ไม่มีอาการป่วย'];
 const INSPECT_CUST=['สวม PPE ครบ (หมวก/รองเท้าเซฟตี้)','เสื้อสะท้อนแสง','ผ้าใบคลุมสินค้า / สายรัด'];
 
-// ===== งบจาก EASY-ACC (.xls รุ่นเก่า BIFF8/BIFF5) — ตัวอ่าน .xls + แยกงบ pl/BS + ผังบัญชี · v.2026-12-13e =====
+// ===== งบจาก EASY-ACC (.xls รุ่นเก่า BIFF8/BIFF5) — ตัวอ่าน .xls + แยกงบ pl/BS + ผังบัญชี · v.2026-12-13f =====
 // ไฟล์ EASY-ACC เป็น .xls เก็บตัวเลขเป็นข้อความ ไม่มีรหัสบัญชี → ใช้ผังบัญชี (รหัสบัญชี.xls) แปลงชื่อบรรทัดเป็นรหัส แล้วตรวจยอดกับบรรทัดรวมในไฟล์เอง
 // สเปค: docs/SPEC_สรุปผลงานรายเดือน.md ข้อ 4A
 function lfReadXls(ab){
@@ -14651,12 +14652,12 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   }
   // v.2026-12-01d: สิทธิ์ของตัวเอง 'quotes' (ตั้งที่ ตั้งค่า › สิทธิ์การเข้าถึง) — เดิมเช็ค orders/customers แต่ auth.sections เก็บคีย์กลุ่ม (dispatch/accounting) จึงเห็นแค่ admin
   _rqCan(){const a=this.state.auth||{};if(a.role==='admin')return true;const s=Array.isArray(a.sections)?a.sections:[];return s.indexOf('quotes')>=0;}
-  // ===== สรุปผลงานรายเดือน (v.2026-12-13e) — ผังบัญชี + งบ EASY-ACC รายเดือน =====
+  // ===== สรุปผลงานรายเดือน (v.2026-12-13f) — ผังบัญชี + งบ EASY-ACC รายเดือน =====
   // สิทธิ์ของตัวเอง 'mreport' (admin เห็นเสมอ) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md
   // ผังบัญชี: events แถว __acctcoa__ {items,at,by,file} (ชื่อบัญชีอย่างเดียว ไม่มียอดเงิน)
   // งบ: ตาราง monthly_statements (sql/supabase_mt_15_monthly_statements.sql) — RLS อ่าน/บันทึกได้เฉพาะ admin หรือ mreport
   //     อัปซ้ำเดือนเดิม = แถวใหม่ (เก็บประวัติ) · แอปใช้แถวล่าสุดของ (เดือน, ชนิด) · ไม่เก็บ localStorage
-  // ===== สรุปผลงานรายเดือนด้วย AI (v.2026-12-13e) — สเปค docs/SPEC_สรุปผลงานรายเดือน.md §3–§8 =====
+  // ===== สรุปผลงานรายเดือนด้วย AI (v.2026-12-13f) — สเปค docs/SPEC_สรุปผลงานรายเดือน.md §3–§8 =====
   // หลัก: ตัวเลขทุกตัวแอปคำนวณ (สูตรเดียวกับหน้าประสิทธิภาพ) · AI แค่เลือกข้อผิดปกติและเขียนเป็นภาษาคน
   // กดสรุปได้เมื่อ: มีงบ pl + BS ของเดือนนั้น และปิดงวดบัญชีเดือนนั้นแล้ว (_plLocked) · รายงานเก็บตาราง monthly_reports
   // Edge Function: mreport-ai (edge/mreport-ai.ts) · API key อยู่ใน Supabase secrets ไม่อยู่ในแอป
@@ -18392,7 +18393,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
           chipText:String(r.ecPosted||'').trim()?'ส่งแล้ว':'ยังไม่ส่ง',
           chipStyle:String(r.ecPosted||'').trim()?this.chip('#067647','#ecfdf3'):this.chip('#b54708','#fffaeb'),
           onDelete:()=>this.shDeleteRow(r.id)}))}));}
-    // ---- สรุปผลงานรายเดือน (v.2026-12-13e) · ขั้นที่ 1: ผังบัญชี + ตรวจงบ EASY-ACC ----
+    // ---- สรุปผลงานรายเดือน (v.2026-12-13f) · ขั้นที่ 1: ผังบัญชี + ตรวจงบ EASY-ACC ----
     {const _mc=this._mrCan();out.canMReport=_mc;out.isMReport=S.section==='mreport'&&_mc;
       out.navMrStyle='width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;margin-bottom:2px;border:none;border-radius:8px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;'+(out.isMReport?'background:rgba(47,111,176,.22);color:#fff;':'background:transparent;color:#cdd7e1;');
       out.onGoMReport=this.mrGo;
@@ -19849,6 +19850,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     }
 
     Object.assign(out,_attLightbox);
+    out.showAcctGroup=!!(out.showEcacc||out.canPeriodLock||out.canMReport);   // กลุ่มเมนู ระบบ ECACC (รวมปิดงวดบัญชี + สรุปผลงานรายเดือน)
     return out;
   }
 }
