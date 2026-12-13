@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-13f · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-13g · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -529,7 +529,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-13f</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-13g</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -5168,7 +5168,7 @@
     </div>
     </sc-if>
     <!-- ===== ใบเสนอราคาลูกค้าประจำ (หลายเส้นทาง / เรทประจำ) v.2026-12-01b ===== -->
-    <!-- ★ v.2026-12-13f: สรุปผลงานรายเดือน — ขั้นที่ 1 ผังบัญชี + ตรวจงบ EASY-ACC (.xls) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md -->
+    <!-- ★ v.2026-12-13g: สรุปผลงานรายเดือน — ขั้นที่ 1 ผังบัญชี + ตรวจงบ EASY-ACC (.xls) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md -->
     <sc-if value="{{ isMReport }}" hint-placeholder-val="{{ false }}">
     <div style="padding:26px 30px 60px;">
       <div style="margin-bottom:16px;">
@@ -9853,7 +9853,7 @@ const INSPECT_VEH=[
 const INSPECT_DRIVER=['วัดแอลกอฮอล์ = 0.00','พักผ่อน ≥ 8 ชม. ก่อนขับ','ชั่วโมงขับสะสม < 8 ชม./วัน','ใบขับขี่ ท.2 ไม่หมดอายุ','สุขภาพพร้อม / ไม่มีอาการป่วย'];
 const INSPECT_CUST=['สวม PPE ครบ (หมวก/รองเท้าเซฟตี้)','เสื้อสะท้อนแสง','ผ้าใบคลุมสินค้า / สายรัด'];
 
-// ===== งบจาก EASY-ACC (.xls รุ่นเก่า BIFF8/BIFF5) — ตัวอ่าน .xls + แยกงบ pl/BS + ผังบัญชี · v.2026-12-13f =====
+// ===== งบจาก EASY-ACC (.xls รุ่นเก่า BIFF8/BIFF5) — ตัวอ่าน .xls + แยกงบ pl/BS + ผังบัญชี · v.2026-12-13g =====
 // ไฟล์ EASY-ACC เป็น .xls เก็บตัวเลขเป็นข้อความ ไม่มีรหัสบัญชี → ใช้ผังบัญชี (รหัสบัญชี.xls) แปลงชื่อบรรทัดเป็นรหัส แล้วตรวจยอดกับบรรทัดรวมในไฟล์เอง
 // สเปค: docs/SPEC_สรุปผลงานรายเดือน.md ข้อ 4A
 function lfReadXls(ab){
@@ -14652,12 +14652,12 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   }
   // v.2026-12-01d: สิทธิ์ของตัวเอง 'quotes' (ตั้งที่ ตั้งค่า › สิทธิ์การเข้าถึง) — เดิมเช็ค orders/customers แต่ auth.sections เก็บคีย์กลุ่ม (dispatch/accounting) จึงเห็นแค่ admin
   _rqCan(){const a=this.state.auth||{};if(a.role==='admin')return true;const s=Array.isArray(a.sections)?a.sections:[];return s.indexOf('quotes')>=0;}
-  // ===== สรุปผลงานรายเดือน (v.2026-12-13f) — ผังบัญชี + งบ EASY-ACC รายเดือน =====
+  // ===== สรุปผลงานรายเดือน (v.2026-12-13g) — ผังบัญชี + งบ EASY-ACC รายเดือน =====
   // สิทธิ์ของตัวเอง 'mreport' (admin เห็นเสมอ) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md
   // ผังบัญชี: events แถว __acctcoa__ {items,at,by,file} (ชื่อบัญชีอย่างเดียว ไม่มียอดเงิน)
   // งบ: ตาราง monthly_statements (sql/supabase_mt_15_monthly_statements.sql) — RLS อ่าน/บันทึกได้เฉพาะ admin หรือ mreport
   //     อัปซ้ำเดือนเดิม = แถวใหม่ (เก็บประวัติ) · แอปใช้แถวล่าสุดของ (เดือน, ชนิด) · ไม่เก็บ localStorage
-  // ===== สรุปผลงานรายเดือนด้วย AI (v.2026-12-13f) — สเปค docs/SPEC_สรุปผลงานรายเดือน.md §3–§8 =====
+  // ===== สรุปผลงานรายเดือนด้วย AI (v.2026-12-13g) — สเปค docs/SPEC_สรุปผลงานรายเดือน.md §3–§8 =====
   // หลัก: ตัวเลขทุกตัวแอปคำนวณ (สูตรเดียวกับหน้าประสิทธิภาพ) · AI แค่เลือกข้อผิดปกติและเขียนเป็นภาษาคน
   // กดสรุปได้เมื่อ: มีงบ pl + BS ของเดือนนั้น และปิดงวดบัญชีเดือนนั้นแล้ว (_plLocked) · รายงานเก็บตาราง monthly_reports
   // Edge Function: mreport-ai (edge/mreport-ai.ts) · API key อยู่ใน Supabase secrets ไม่อยู่ในแอป
@@ -14714,14 +14714,15 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
       if(pl){const rev=(pl.summary.coRev||0)+(pl.summary.subRev||0);out.bs.receivableDays=rev>0?Math.round(s.ar/rev*30):null;}}
     return out;}
   // เงื่อนไขก่อนสรุป (บังคับ) + ข้อสังเกตข้อมูลไม่ครบ (ไม่บล็อก)
-  _mrGate(m){const sv=this.state.mrSaved||{};const hasPl=!!sv[m+'|pl'],hasBs=!!sv[m+'|bs'];const locked=this._plLocked(m);
+  // ★ v.2026-12-13g: เดือนก่อน LF_MR_START (พ.ย. 2569) สรุปจากงบอย่างเดียว ไม่ต้องปิดงวดบัญชี (นิ่มขอ — ใช้ดูปี 68/69 ย้อนหลัง)
+  _mrGate(m){const sv=this.state.mrSaved||{};const hasPl=!!sv[m+'|pl'],hasBs=!!sv[m+'|bs'];const locked=this._plLocked(m);const pre=m<LF_MR_START;
+    if(pre)return {ok:hasPl&&hasBs,hasPl,hasBs,locked,pre,notes:['สรุปจากงบ EASY-ACC อย่างเดียว — เดือนนี้อยู่ก่อน พ.ย. 2569 ที่ LionFlow ยังใช้ไม่เต็มระบบ จึงไม่มีตัวเลขฝั่ง LionFlow (รถรายคัน รถร่วม ลูกค้า) ให้เขียนว่าไม่มีข้อมูลสั้นๆ ในหัวข้อเหล่านั้น']};
     const S=this.state;const js=(S.jobs||[]).filter(j=>j&&j.date&&String(j.date).startsWith(m)&&!j.deleted&&!j._deleted);
     const notes=[];const noRev=js.filter(j=>!(parseFloat(j.revenue)>0)).length;if(noRev)notes.push('ใบงาน '+noRev+' ใบในเดือนนี้ยังไม่มีค่าขนส่ง (ราคา 0)');
     const open=js.filter(j=>!j.documentTime&&!j.docsClosed).length;if(open)notes.push('ใบงาน '+open+' ใบยังไม่กดส่งเอกสาร (ยังไม่ปิดงาน)');
     const lf=this._mrLf(m);const noFuel=lf.trucks.filter(t=>t.trips>0&&!(t.fuel>0)).map(t=>t.plate);if(noFuel.length)notes.push('รถบริษัทที่วิ่งแต่ไม่มีค่าน้ำมัน: '+noFuel.join(', '));
     const unbilled=js.filter(j=>parseFloat(j.revenue)>0&&!this._blLines(j).some(l=>this._blLineInv(j,l))).length;if(unbilled)notes.push('ใบงาน '+unbilled+' ใบยังไม่ออกใบแจ้งหนี้');
-    if(m<LF_MR_START)notes.push('เดือนนี้ก่อน พ.ย. 2569 — LionFlow ยังใช้ไม่เต็มระบบ ตัวเลขฝั่ง LionFlow อาจไม่ครบ');
-    return {ok:hasPl&&hasBs&&locked,hasPl,hasBs,locked,notes};}
+    return {ok:hasPl&&hasBs&&locked,hasPl,hasBs,locked,pre:false,notes};}
   // กฎข้อผิดปกติ (สเปค §5) — แอปคำนวณทั้งหมด · ฐาน = มัธยฐาน 3 เดือนก่อน (เฉพาะเดือนตั้งแต่ ต.ค. 2569)
   _mrAnomalies(m,lf,base,books,booksPrev,bsPrev){
     const R=x=>this._mrR(x);const med=a=>this._mrMed(a);const A=[];
@@ -14777,6 +14778,8 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     const brief=x=>x&&{month:x.month,company:x.company,sub:x.sub,totalRevenue:x.totalRevenue};
     const anomalies=this._mrAnomalies(m,lf,base,books,booksPrev.filter(b=>b.hasPl),bsPrev);
     const gate=this._mrGate(m);
+    if(gate.pre)return {numbers:{month:m,lionflow:null,lionflowPrevMonth:null,lionflowSameMonthLastYear:null,lionflowBaselineMonths:[],books,booksPrevMonths:booksPrev,booksSameMonthLastYear:(booksLy.hasPl||booksLy.hasBs)?booksLy:null,baselineNote:''},
+      anomalies:anomalies.filter(a=>a.code==='D4'||a.code==='D5'||/^E/.test(a.code)),notes:gate.notes};
     return {numbers:{month:m,lionflow:lf,lionflowPrevMonth:prev[0]>=LF_MR_START?brief(this._mrLf(prev[0])):null,lionflowSameMonthLastYear:ly>=LF_MR_START?brief(this._mrLf(ly)):null,
         lionflowBaselineMonths:base.map(b=>b.month),books,booksPrevMonths:booksPrev,booksSameMonthLastYear:(booksLy.hasPl||booksLy.hasBs)?booksLy:null,
         baselineNote:base.length<3?('ฐานข้อมูลน้อย: มีข้อมูล LionFlow ย้อนหลังแค่ '+base.length+' เดือน (เริ่มใช้เต็มระบบ พ.ย. 2569)'):''},
@@ -14794,7 +14797,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
       if(!r.ok){this.setState({mrRepErr:r.status===404?'ยังไม่ได้รัน SQL สร้างตาราง monthly_reports':('โหลดรายงานไม่ได้ (HTTP '+r.status+')')});return;}
       const rows=await r.json();this.setState({mrReports:Array.isArray(rows)?rows:[],mrRepErr:''});}catch(e){this.setState({mrRepErr:'โหลดรายงานไม่ได้: '+((e&&e.message)||e)});}}
   mrRunAi=async(mm)=>{const m=typeof mm==='string'?mm:this.state.mrAiMonth;if(!m||this.state.mrAiBusy||!this._mrCan())return;
-    const g=this._mrGate(m);if(!g.ok){this.setState({mrAiErr:'ยังสรุปไม่ได้ — ต้องมีงบกำไรขาดทุน + งบดุลของเดือนนี้ และปิดงวดบัญชีเดือนนี้ก่อน'});return;}
+    const g=this._mrGate(m);if(!g.ok){this.setState({mrAiErr:(g.pre?'ยังสรุปไม่ได้ — ต้องมีงบกำไรขาดทุน + งบดุลของเดือนนี้':'ยังสรุปไม่ได้ — ต้องมีงบกำไรขาดทุน + งบดุลของเดือนนี้ และปิดงวดบัญชีเดือนนี้ก่อน')});return;}
     if(!COMPANY_ID){this.setState({mrAiErr:'ยังไม่ได้เข้าระบบบริษัท'});return;}
     const pk=this._mrNumbers(m);this.setState({mrAiBusy:true,mrAiErr:''});
     try{const r=await fetch(SUPABASE_URL+'/functions/v1/mreport-ai',{method:'POST',headers:SB_HEADERS,body:JSON.stringify({month:m,numbers:pk.numbers,anomalies:pk.anomalies,notes:pk.notes})});
@@ -18393,7 +18396,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
           chipText:String(r.ecPosted||'').trim()?'ส่งแล้ว':'ยังไม่ส่ง',
           chipStyle:String(r.ecPosted||'').trim()?this.chip('#067647','#ecfdf3'):this.chip('#b54708','#fffaeb'),
           onDelete:()=>this.shDeleteRow(r.id)}))}));}
-    // ---- สรุปผลงานรายเดือน (v.2026-12-13f) · ขั้นที่ 1: ผังบัญชี + ตรวจงบ EASY-ACC ----
+    // ---- สรุปผลงานรายเดือน (v.2026-12-13g) · ขั้นที่ 1: ผังบัญชี + ตรวจงบ EASY-ACC ----
     {const _mc=this._mrCan();out.canMReport=_mc;out.isMReport=S.section==='mreport'&&_mc;
       out.navMrStyle='width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;margin-bottom:2px;border:none;border-radius:8px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;'+(out.isMReport?'background:rgba(47,111,176,.22);color:#fff;':'background:transparent;color:#cdd7e1;');
       out.onGoMReport=this.mrGo;
@@ -18429,7 +18432,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
               try{this._mrPkGate=this._mrGate(_am);this._mrPkAnom=this._mrNumbers(_am).anomalies;}catch(err){this._mrPkGate={ok:false,hasPl:false,hasBs:false,locked:false,notes:['คำนวณตัวเลขไม่ได้: '+((err&&err.message)||err)]};this._mrPkAnom=[];}}
             _g=this._mrPkGate;_an=this._mrPkAnom;}
           const _chip=(ok,t)=>({text:(ok?'✅ ':'⛔ ')+t,style:'display:inline-block;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;'+(ok?'background:#ecfdf3;color:#067647;':'background:#fef3f2;color:#b42318;')});
-          out.mrGateItems=_am?[_chip(_g.hasPl,'งบกำไรขาดทุน'),_chip(_g.hasBs,'งบดุล'),_chip(_g.locked,'ปิดงวดบัญชีเดือนนี้แล้ว')]:[];
+          out.mrGateItems=_am?[_chip(_g.hasPl,'งบกำไรขาดทุน'),_chip(_g.hasBs,'งบดุล'),(_g.pre?{text:'✅ ไม่ต้องปิดงวด (เดือนก่อน พ.ย. 2569 · สรุปจากงบอย่างเดียว)',style:'display:inline-block;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:#f2f4f7;color:#475467;'}:_chip(_g.locked,'ปิดงวดบัญชีเดือนนี้แล้ว'))]:[];
           const _busy=!!S.mrAiBusy;out.mrAiDisabled=!_g.ok||_busy;
           out.mrAiBtnText=_busy?'⏳ AI กำลังเขียน…':'🤖 ให้ AI สรุปผลงาน';
           out.mrAiBtnStyle='padding:9px 16px;border:none;border-radius:9px;font-family:inherit;font-size:13.5px;font-weight:700;'+((!_g.ok||_busy)?'background:#e4e7ec;color:#98a2b3;cursor:not-allowed;':'background:#6941c6;color:#fff;cursor:pointer;');
