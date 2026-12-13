@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-13c · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-13d · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -528,7 +528,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-13c</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-13d</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -5167,7 +5167,7 @@
     </div>
     </sc-if>
     <!-- ===== ใบเสนอราคาลูกค้าประจำ (หลายเส้นทาง / เรทประจำ) v.2026-12-01b ===== -->
-    <!-- ★ v.2026-12-13c: สรุปผลงานรายเดือน — ขั้นที่ 1 ผังบัญชี + ตรวจงบ EASY-ACC (.xls) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md -->
+    <!-- ★ v.2026-12-13d: สรุปผลงานรายเดือน — ขั้นที่ 1 ผังบัญชี + ตรวจงบ EASY-ACC (.xls) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md -->
     <sc-if value="{{ isMReport }}" hint-placeholder-val="{{ false }}">
     <div style="padding:26px 30px 60px;">
       <div style="margin-bottom:16px;">
@@ -9846,7 +9846,7 @@ const INSPECT_VEH=[
 const INSPECT_DRIVER=['วัดแอลกอฮอล์ = 0.00','พักผ่อน ≥ 8 ชม. ก่อนขับ','ชั่วโมงขับสะสม < 8 ชม./วัน','ใบขับขี่ ท.2 ไม่หมดอายุ','สุขภาพพร้อม / ไม่มีอาการป่วย'];
 const INSPECT_CUST=['สวม PPE ครบ (หมวก/รองเท้าเซฟตี้)','เสื้อสะท้อนแสง','ผ้าใบคลุมสินค้า / สายรัด'];
 
-// ===== งบจาก EASY-ACC (.xls รุ่นเก่า BIFF8/BIFF5) — ตัวอ่าน .xls + แยกงบ pl/BS + ผังบัญชี · v.2026-12-13c =====
+// ===== งบจาก EASY-ACC (.xls รุ่นเก่า BIFF8/BIFF5) — ตัวอ่าน .xls + แยกงบ pl/BS + ผังบัญชี · v.2026-12-13d =====
 // ไฟล์ EASY-ACC เป็น .xls เก็บตัวเลขเป็นข้อความ ไม่มีรหัสบัญชี → ใช้ผังบัญชี (รหัสบัญชี.xls) แปลงชื่อบรรทัดเป็นรหัส แล้วตรวจยอดกับบรรทัดรวมในไฟล์เอง
 // สเปค: docs/SPEC_สรุปผลงานรายเดือน.md ข้อ 4A
 function lfReadXls(ab){
@@ -9924,8 +9924,8 @@ const LF_STMT_SECT={'รายได้จากการดำเนินง�
   'สินทรัพย์หมุนเวียน':['01'],'ที่ดิน อาคารและอุปกรณ์':['03','15'],'สินทรัพย์อื่น':['04'],'หนี้สินหมุนเวียน':['05'],'หนี้สินระยะยาว':['06'],'ส่วนของผู้ถือหุ้น':['08']};
 // บรรทัดรวมในงบดุลที่ไม่มีในผัง
 const LF_STMT_AGG={'ลูกหนี้รวม':{code:'AR',cat:'01',name:'ลูกหนี้รวม (104.1–104.3)'},'เจ้าหนี้รวม':{code:'AP',cat:'05',name:'เจ้าหนี้รวม (201–203)'},'รถบรรทุกและอุปกรณ์':{code:'FA',cat:'03',name:'รถบรรทุกและอุปกรณ์ สุทธิหลังค่าเสื่อม (141–142.1)'}};
-// สรุปผลงานรายเดือน: LionFlow ใช้เต็มระบบตั้งแต่ ต.ค. 2569 → เดือนก่อนหน้าไม่ใช้เป็นฐานเกณฑ์ข้อผิดปกติ
-const LF_MR_START='2026-10';
+// สรุปผลงานรายเดือน: LionFlow ใช้เต็มระบบตั้งแต่ พ.ย. 2569 (นิ่มแก้ 13 ธ.ค. 2569 · เดิมเข้าใจว่า ต.ค.) → เดือนก่อนหน้าไม่ใช้เป็นฐานเกณฑ์ข้อผิดปกติ
+const LF_MR_START='2026-11';
 function lfParseStmt(rows,coa,fname){
   const byName={};coa.forEach(a=>{const k=_lfNorm(a.name);(byName[k]=byName[k]||[]).push(a);});
   const used={};let sect=null,sectCats=null;const lines=[],totals={},unknown=[];
@@ -14645,12 +14645,12 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   }
   // v.2026-12-01d: สิทธิ์ของตัวเอง 'quotes' (ตั้งที่ ตั้งค่า › สิทธิ์การเข้าถึง) — เดิมเช็ค orders/customers แต่ auth.sections เก็บคีย์กลุ่ม (dispatch/accounting) จึงเห็นแค่ admin
   _rqCan(){const a=this.state.auth||{};if(a.role==='admin')return true;const s=Array.isArray(a.sections)?a.sections:[];return s.indexOf('quotes')>=0;}
-  // ===== สรุปผลงานรายเดือน (v.2026-12-13c) — ผังบัญชี + งบ EASY-ACC รายเดือน =====
+  // ===== สรุปผลงานรายเดือน (v.2026-12-13d) — ผังบัญชี + งบ EASY-ACC รายเดือน =====
   // สิทธิ์ของตัวเอง 'mreport' (admin เห็นเสมอ) · สเปค docs/SPEC_สรุปผลงานรายเดือน.md
   // ผังบัญชี: events แถว __acctcoa__ {items,at,by,file} (ชื่อบัญชีอย่างเดียว ไม่มียอดเงิน)
   // งบ: ตาราง monthly_statements (sql/supabase_mt_15_monthly_statements.sql) — RLS อ่าน/บันทึกได้เฉพาะ admin หรือ mreport
   //     อัปซ้ำเดือนเดิม = แถวใหม่ (เก็บประวัติ) · แอปใช้แถวล่าสุดของ (เดือน, ชนิด) · ไม่เก็บ localStorage
-  // ===== สรุปผลงานรายเดือนด้วย AI (v.2026-12-13c) — สเปค docs/SPEC_สรุปผลงานรายเดือน.md §3–§8 =====
+  // ===== สรุปผลงานรายเดือนด้วย AI (v.2026-12-13d) — สเปค docs/SPEC_สรุปผลงานรายเดือน.md §3–§8 =====
   // หลัก: ตัวเลขทุกตัวแอปคำนวณ (สูตรเดียวกับหน้าประสิทธิภาพ) · AI แค่เลือกข้อผิดปกติและเขียนเป็นภาษาคน
   // กดสรุปได้เมื่อ: มีงบ pl + BS ของเดือนนั้น และปิดงวดบัญชีเดือนนั้นแล้ว (_plLocked) · รายงานเก็บตาราง monthly_reports
   // Edge Function: mreport-ai (edge/mreport-ai.ts) · API key อยู่ใน Supabase secrets ไม่อยู่ในแอป
@@ -14713,7 +14713,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     const open=js.filter(j=>!j.documentTime&&!j.docsClosed).length;if(open)notes.push('ใบงาน '+open+' ใบยังไม่กดส่งเอกสาร (ยังไม่ปิดงาน)');
     const lf=this._mrLf(m);const noFuel=lf.trucks.filter(t=>t.trips>0&&!(t.fuel>0)).map(t=>t.plate);if(noFuel.length)notes.push('รถบริษัทที่วิ่งแต่ไม่มีค่าน้ำมัน: '+noFuel.join(', '));
     const unbilled=js.filter(j=>parseFloat(j.revenue)>0&&!this._blLines(j).some(l=>this._blLineInv(j,l))).length;if(unbilled)notes.push('ใบงาน '+unbilled+' ใบยังไม่ออกใบแจ้งหนี้');
-    if(m<LF_MR_START)notes.push('เดือนนี้ก่อน ต.ค. 2569 — LionFlow ยังใช้ไม่เต็มระบบ ตัวเลขฝั่ง LionFlow อาจไม่ครบ');
+    if(m<LF_MR_START)notes.push('เดือนนี้ก่อน พ.ย. 2569 — LionFlow ยังใช้ไม่เต็มระบบ ตัวเลขฝั่ง LionFlow อาจไม่ครบ');
     return {ok:hasPl&&hasBs&&locked,hasPl,hasBs,locked,notes};}
   // กฎข้อผิดปกติ (สเปค §5) — แอปคำนวณทั้งหมด · ฐาน = มัธยฐาน 3 เดือนก่อน (เฉพาะเดือนตั้งแต่ ต.ค. 2569)
   _mrAnomalies(m,lf,base,books,booksPrev,bsPrev){
@@ -14772,7 +14772,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     const gate=this._mrGate(m);
     return {numbers:{month:m,lionflow:lf,lionflowPrevMonth:prev[0]>=LF_MR_START?brief(this._mrLf(prev[0])):null,lionflowSameMonthLastYear:ly>=LF_MR_START?brief(this._mrLf(ly)):null,
         lionflowBaselineMonths:base.map(b=>b.month),books,booksPrevMonths:booksPrev,booksSameMonthLastYear:(booksLy.hasPl||booksLy.hasBs)?booksLy:null,
-        baselineNote:base.length<3?('ฐานข้อมูลน้อย: มีข้อมูล LionFlow ย้อนหลังแค่ '+base.length+' เดือน (เริ่มใช้เต็มระบบ ต.ค. 2569)'):''},
+        baselineNote:base.length<3?('ฐานข้อมูลน้อย: มีข้อมูล LionFlow ย้อนหลังแค่ '+base.length+' เดือน (เริ่มใช้เต็มระบบ พ.ย. 2569)'):''},
       anomalies,notes:gate.notes};}
   // ตัวเลขหลักที่ใช้เทียบว่า "ข้อมูลถูกแก้หลังสรุป" (สเปค §8)
   _mrKeyFigures(num){const f={};if(!num)return f;const lf=num.lionflow||{};const c=lf.company||{},s=lf.sub||{};
@@ -18386,7 +18386,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
           chipText:String(r.ecPosted||'').trim()?'ส่งแล้ว':'ยังไม่ส่ง',
           chipStyle:String(r.ecPosted||'').trim()?this.chip('#067647','#ecfdf3'):this.chip('#b54708','#fffaeb'),
           onDelete:()=>this.shDeleteRow(r.id)}))}));}
-    // ---- สรุปผลงานรายเดือน (v.2026-12-13c) · ขั้นที่ 1: ผังบัญชี + ตรวจงบ EASY-ACC ----
+    // ---- สรุปผลงานรายเดือน (v.2026-12-13d) · ขั้นที่ 1: ผังบัญชี + ตรวจงบ EASY-ACC ----
     {const _mc=this._mrCan();out.canMReport=_mc;out.isMReport=S.section==='mreport'&&_mc;
       out.navMrStyle='width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;margin-bottom:2px;border:none;border-radius:8px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;'+(out.isMReport?'background:rgba(47,111,176,.22);color:#fff;':'background:transparent;color:#cdd7e1;');
       out.onGoMReport=this.mrGo;
