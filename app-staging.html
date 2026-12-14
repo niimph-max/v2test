@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-13g · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-14a · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -529,7 +529,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-13g</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-14a</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -11509,7 +11509,7 @@ class Component extends DCLogic {
     if(!bills.length){window.alert('ยังไม่ได้ติ๊กเลือกบิล\n\nกด "🧾 เลือกบิลส่ง EASY-ACC" ที่หัวการ์ดร้าน แล้วติ๊กบิลที่ต้องการ');return;}
     const again=bills.filter(b=>b.posted);
     if(again.length&&!window.confirm('มี '+again.length+' บิลที่เคยส่งเข้า EASY-ACC แล้ว:\n'+again.slice(0,8).map(b=>b.shop+' '+b.bill).join('\n')+(again.length>8?'\n…':'')+'\n\nส่งซ้ำด้วยหรือไม่? (EASY-ACC จะไม่รับเลขที่ใบกำกับซ้ำ)'))return;
-    const rows=[];const bad=[];const seen={};const done=[];let sum=0;
+    const rows=[];const bad=[];const seen={};const done=[];let sum=0;let clamp=0;
     if(this._ecHeaderOn())rows.push(['วันที่','CD','รหัสเจ้าหนี้','เลขที่ใบกำกับ','คลัง','รหัสบัญชี','จำนวนเงิน','ส่วนลดรับ','ภาษีซื้อ','หมายเหตุ','ครบกำหนด','เลขที่จัดลำดับภาษี','วันที่ยื่นภาษี','รหัสบัญชีธนาคาร','เลขที่เช็ค','ลงวันที่','รหัสบัญชีอื่นๆ','อ้างอิง#','วันที่จ่ายเงิน','จำนวนเงินยกเว้นภาษี']);
     bills.forEach(b=>{
       const tag=b.shop+' '+(b.bill||'(ไม่มีเลขบิล)');
@@ -11520,7 +11520,7 @@ class Component extends DCLogic {
       const doc=this._ecTxt(b.bill);const sk=v+'|'+doc;
       if(seen[sk]){bad.push(tag+' — เลขบิลซ้ำในไฟล์');return;}seen[sk]=1;
       const note=this._ecTxt([b.plates.join(' '),b.wos.join(' ')].filter(Boolean).join(' ')).slice(0,60);
-      rows.push([this._ecDate(b.date),'A',v,doc,cfg.store,wc.acct,b.amt.toFixed(2),'','',note,this._ecDate(this._ecAddDays(b.date,wc.terms)),'','','','','','','','','']);
+      rows.push([this._ecDate(b.date),'A',v,doc,cfg.store,wc.acct,b.amt.toFixed(2),'','',note,this._ecDate((()=>{const u=this._ecAddDays(b.date,wc.terms),c=this._ecDue(b.date,u);if(c!==u)clamp++;return c;})()),'','','','','','','','','']);
       sum+=b.amt;done.push(b.key);
     });
     if(!done.length){window.alert('ส่งออกไม่ได้:\n'+bad.slice(0,10).join('\n')+(bad.length>10?'\n…':''));return;}
@@ -11529,6 +11529,7 @@ class Component extends DCLogic {
     this.setState(s=>{const m={...(s.woApSel||{})};done.forEach(k=>delete m[k]);return {woApSel:m};});
     window.alert('✅ ส่งออก'+label+' '+done.length+' บิล · รวม '+_LFB2(sum)+' บาท'
       +'\nรหัสบัญชี '+wc.acct+' · ครบกำหนด = วันที่บิล + '+wc.terms+' วัน'
+      +(clamp?('\n📅 '+clamp+' บิลครบกำหนดข้ามปี → ใส่เป็น 31 ธ.ค. ของปีบิลแทน (EASY-ACC ไม่รับวันที่ข้ามปี)'):'')
       +'\n\n🏷 ปักเครื่องหมาย "ส่งแล้ว" ให้ '+done.length+' บิล'
       +'\nถ้านำเข้า EASY-ACC ไม่สำเร็จ ติ๊กบิลนั้นแล้วกด "↩ ยกเลิกเครื่องหมาย"'
       +(bad.length?('\n\n⚠ ข้าม '+bad.length+' บิล:\n'+bad.slice(0,8).join('\n')+(bad.length>8?'\n…':'')):''));
@@ -13769,6 +13770,11 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   _ecAddDays(iso,n){const s=String(iso||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
     const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+(Number(n)||0));
     return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  // EASY-ACC (ecimport32) ไม่รับวันครบกำหนดที่ข้ามไปปีถัดไป → ตีกลับ "รูปแบบวันที่ไม่ถูกต้อง" (เจอจริง 14 ธ.ค. 2569 บิล WO 10/12/69 ครบกำหนด 09/01/70)
+  // จึงเลื่อนวันครบกำหนดมาเป็น 31 ธ.ค. ของปีเอกสาร
+  _ecDue(docIso,dueIso){const d=String(docIso||'').slice(0,10),u=String(dueIso||'').slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!/^\d{4}-\d{2}-\d{2}$/.test(u))return u;
+    return u.slice(0,4)>d.slice(0,4)?(d.slice(0,4)+'-12-31'):u;}
   _ecTxt(s){return String(s==null?'':s).replace(/[",\r\n]+/g,' ').replace(/\s+/g,' ').trim();}
   // v.2026-10-07e: ย้าย 2 ค่านี้มาเก็บที่ค่าบริษัท เดิมอยู่ใน state อย่างเดียว เปิดแอปใหม่ก็รีเซ็ตเองโดยไม่มีใครรู้
   // ไม่เคยตั้งค่า = เปิดไว้ เพราะ ecimport32 ต้องการแถวหัวคอลัมน์ (ไฟล์ที่นำเข้าสำเร็จของผู้ใช้มีแถวหัวทุกไฟล์)
@@ -13910,7 +13916,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
         if(!jc||!String(l.bill||'').trim()){bad.push((j.date||'')+' '+(j.truckPlate||'')+' '+(l.bill||'(ไม่มีเลขบิล)')+(jc?'':' (ไม่มีรหัสลูกค้า)'));return;}
         n++;sum+=l.rev;any=true;
         rows.push([this._ecDate(j.date),'I',this._ecTxt(l.bill),cfg.store,jc,acct,
-          (Math.round(l.rev*100)/100).toFixed(2),'','',this._ecDate(this._ecAddDays(j.date,cfg.terms)),'',
+          (Math.round(l.rev*100)/100).toFixed(2),'','',this._ecDate(this._ecDue(j.date,this._ecAddDays(j.date,cfg.terms))),'',
           this._ecTxt([l.origin,l.dest].filter(Boolean).join('-')+(j.truckPlate?(' '+j.truckPlate):'')),
           '','','','','','','','','','']);
       });
@@ -14060,7 +14066,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
         // หมายเหตุฝั่ง AP ห้ามใส่ทะเบียน — รหัสเจ้าหนี้คือทะเบียนอยู่แล้ว (ดู docs/TODO_ECACC_EXPORT.md)
         rows.push([this._ecDate(j.date),'A',r.vendor,docNo,cfg.store,cfg.ap,
           amt.toFixed(2),'','',this._ecTxt([l.origin,l.dest].filter(Boolean).join('-')),
-          (()=>{const jm=String(j.date||'').slice(0,7);return this._ecDate(D.pay[j.truckPlate+'|'+jm]||this._ecAddDays(jm+'-'+this._dpLastDay(jm),cfg.terms));})(),'','','','','','','','','']);
+          (()=>{const jm=String(j.date||'').slice(0,7);return this._ecDate(this._ecDue(j.date,D.pay[j.truckPlate+'|'+jm]||this._ecAddDays(jm+'-'+this._dpLastDay(jm),cfg.terms)));})(),'','','','','','','','','']);
       });
       if(any)done.push(j.id);
     });
