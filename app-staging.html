@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-14a · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-18a · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -529,7 +529,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-14a</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-18a</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -3061,8 +3061,8 @@
           </sc-if>
           <button onClick="{{ onBlSendAllForm }}" style="padding:6px 14px;background:#2f6fb0;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;">📤 ส่งใบที่เลือก เข้าฟอร์มพิเศษ</button>
         </div>
-        <div style="display:grid;grid-template-columns:38px minmax(100px,1fr) minmax(150px,1.4fr) 132px 128px 84px 112px 176px;min-width:1010px;font-size:11.5px;font-weight:600;color:#98a2b3;border-bottom:1px solid #eef1f4;">
-          <div></div><div style="padding:7px 8px;">เลขที่ใบวางบิล</div><div style="padding:7px 10px;">ลูกค้า</div><div style="padding:7px 10px;">วันที่ขนส่ง</div><div style="padding:7px 6px;">ครบกำหนดชำระ</div><div style="padding:7px 10px;text-align:right;">บรรทัด</div><div style="padding:7px 10px;text-align:right;">ยอดเงิน</div><div></div>
+        <div style="display:grid;grid-template-columns:38px minmax(100px,1fr) minmax(150px,1.4fr) 132px 128px 124px 84px 112px 176px;min-width:1134px;font-size:11.5px;font-weight:600;color:#98a2b3;border-bottom:1px solid #eef1f4;">
+          <div></div><div style="padding:7px 8px;">เลขที่ใบวางบิล</div><div style="padding:7px 10px;">ลูกค้า</div><div style="padding:7px 10px;">วันที่ขนส่ง</div><div style="padding:7px 6px;">ครบกำหนดชำระ</div><div style="padding:7px 6px;">เลขที่ใบเสร็จ</div><div style="padding:7px 10px;text-align:right;">บรรทัด</div><div style="padding:7px 10px;text-align:right;">ยอดเงิน</div><div></div>
         </div>
         <sc-for list="{{ blRegRows }}" as="r" hint-placeholder-count="0">
           <div style="{{ r.rowStyle }}">
@@ -3071,6 +3071,7 @@
             <div style="padding:12px 10px;">{{ r.cust }}</div>
             <div style="padding:12px 10px;font-size:12px;">{{ r.range }}</div>
             <div style="padding:8px 6px;"><input type="date" value="{{ r.due }}" onInput="{{ r.onDue }}" title="วันครบกำหนดชำระ — แก้ได้" style="{{ r.dueStyle }}"><div style="{{ r.dueNoteStyle }}">{{ r.dueNote }}</div></div>
+            <div style="padding:8px 6px;"><input value="{{ r.rec }}" onInput="{{ r.onRec }}" placeholder="—" title="เลขที่ใบเสร็จ — แก้ได้ (พิมพ์ซ้ำ/ใบสรุปจะใช้เลขนี้)" style="width:100%;padding:5px 7px;border:1px solid #d0d5dd;border-radius:7px;font-family:inherit;font-size:12px;color:#1d2b3a;background:#fff;box-sizing:border-box;"><div style="font-size:10.5px;margin-top:2px;color:#98a2b3;">{{ r.recNote }}</div></div>
             <div style="padding:12px 10px;text-align:right;">{{ r.lines }} บรรทัด</div>
             <div style="padding:12px 10px;text-align:right;font-weight:700;color:#16263a;">{{ r.total }}</div>
             <div style="padding:12px 17px;text-align:right;"><button onClick="{{ r.onReprint }}" style="padding:6px 12px;background:#fff;color:#2f6fb0;border:1px solid #d3e0f7;border-radius:7px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">🖨 พิมพ์ซ้ำ</button><button onClick="{{ r.onXlsx }}" style="padding:6px 12px;margin-left:6px;background:#fff;color:#067647;border:1px solid #b7e2c8;border-radius:7px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;">⬇ Excel</button><button onClick="{{ r.onCancelInv }}" style="margin-left:6px;padding:6px 10px;background:#fff;color:#b42318;border:1px solid #fecdca;border-radius:7px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;">ยกเลิกใบนี้</button><sc-if value="{{ r.hidden }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.onUnhide }}" style="margin-left:6px;padding:6px 10px;background:#fff;color:#475467;border:1px dashed #98a2b3;border-radius:7px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;">เลิกซ่อน</button></sc-if></div>
@@ -12400,6 +12401,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   _blInvDue(g){const m=this._blInvMetaOf(g.inv);if(m.due)return {date:m.due,manual:true};
     const d=this._blInvDocDate(g);return {date:d?this._ecAddDays(d,this._ecCfg().terms):'',manual:false};}
   blSetDue=(inv,v)=>this._blInvMetaSet(inv,{due:String(v||'').slice(0,10)});
+  blSetRec=(inv,v)=>this._blInvMetaSet(inv,{rec:String(v||'').replace(/[\r\n]+/g,' ').slice(0,40)});
   blHideSel=()=>{
     const sel=this.state.blRegSel||{};const invs=Object.keys(sel).filter(k=>sel[k]);if(!invs.length)return;
     const cur={...(this.state.blInvMeta||{})};const now=new Date().toISOString();
@@ -14118,7 +14120,9 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
         if(at>String(g.at||''))g.at=at;
       });
     });
-    return Object.keys(map).map(k=>map[k]).sort((a,b)=>String(b.at||b.to).localeCompare(String(a.at||a.to)));
+    // v.2026-12-18a: เลขที่ใบเสร็จกรอก/แก้ในทะเบียนได้ (blInvMeta.rec) — ชนะเลขที่กรอกตอนออกใบ · rec0 = เลขเดิมตอนออกใบ
+    return Object.keys(map).map(k=>{const g=map[k];g.rec0=g.rec;const mr=String(this._blInvMetaOf(g.inv).rec||'').trim();if(mr)g.rec=mr;return g;})
+      .sort((a,b)=>String(b.at||b.to).localeCompare(String(a.at||a.to)));
   }
   // ยกเลิกใบวางบิลทั้งใบ — ระบบรู้อยู่แล้วว่าใบนี้ประกอบด้วยบิลไหนบ้าง (จาก _blInvRegister)
   // เดิมต้องไปติ๊กเองทีละบรรทัดที่หน้ารายการ ถ้าติ๊กไม่ครบจะกลายเป็นยกเลิกครึ่งๆ
@@ -19586,10 +19590,12 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
          return {inv:g.inv,sel:!!_rsel[g.inv],onSel:()=>this.blRegToggle(g.inv),cust:(g.code?(g.code+' · '):'')+(g.cust||'—'),
          range:this._blShortDate(g.from)+(g.to!==g.from?(' – '+this._blShortDate(g.to)):''),
          due:due.date,onDue:(e)=>this.blSetDue(g.inv,e.target.value),
+         rec:(this._blInvMetaOf(g.inv).rec!=null?String(this._blInvMetaOf(g.inv).rec):(g.rec||'')),onRec:(e)=>this.blSetRec(g.inv,e.target.value),
+         recNote:this._blInvMetaOf(g.inv).rec?(g.rec0&&g.rec0!==g.rec?('เดิม '+g.rec0):'กรอกในทะเบียน'):(g.rec0?'จากตอนออกใบ':''),
          dueNote:over?'เลยกำหนด':(due.manual?'กำหนดเอง':('เอกสาร '+this._blShortDate(this._blInvDocDate(g))+' + '+_terms+' วัน')),
          dueStyle:'width:100%;padding:5px 6px;border:1px solid '+(over?'#fda29b':'#d0d5dd')+';border-radius:7px;font-family:inherit;font-size:12px;color:'+(over?'#b42318':'#1d2b3a')+';background:'+(over?'#fef3f2':'#fff')+';box-sizing:border-box;',
          dueNoteStyle:'font-size:10.5px;margin-top:2px;color:'+(over?'#b42318':'#98a2b3')+';font-weight:'+(over?'700':'400')+';',
-         rowStyle:'display:grid;grid-template-columns:38px minmax(100px,1fr) minmax(150px,1.4fr) 132px 128px 84px 112px 176px;align-items:center;border-bottom:1px solid #f4f6f8;min-width:1010px;font-size:12.5px;color:#475467;'+(hid?'background:#f9fafb;opacity:.65;':''),
+         rowStyle:'display:grid;grid-template-columns:38px minmax(100px,1fr) minmax(150px,1.4fr) 132px 128px 124px 84px 112px 176px;align-items:center;border-bottom:1px solid #f4f6f8;min-width:1134px;font-size:12.5px;color:#475467;'+(hid?'background:#f9fafb;opacity:.65;':''),
          hidden:hid,onUnhide:()=>this.blUnhide(g.inv),
          lines:g.lines,total:'฿'+_b2(g.total),onReprint:()=>this.blReprint(g.inv),onXlsx:()=>this.blReprintXlsx(g.inv),onCancelInv:()=>this.blCancelInv(g.inv)};});
        out.blRegMore=_vis.length>60?('แสดง 60 ใบล่าสุดจาก '+_vis.length+' ใบ — ซ่อนใบที่จบแล้ว ใบเก่าจะเลื่อนขึ้นมาแสดง'):'';}
