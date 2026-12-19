@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-19b · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-19c · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -529,7 +529,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-19b</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-19c</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -12857,12 +12857,12 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   _subFeeAmount(plate,month){return this._subGrossOf(plate,month)>0?String(SUB_TRANSFER_FEE):'';}
   _subDedList(plate,month){
     const k=plate+'|'+month;const saved=(this.state.subMonthDeducts||{})[k];
-    // เดือนที่จ่ายเงินไปแล้ว ไม่ยัดค่าตั้งต้นย้อนหลัง ยอดเดิมจะได้ไม่ขยับ
+    // ★ v.2026-12-19c: เดือนที่จ่ายแล้ว — ตัวเลขที่บันทึกไว้ไม่ขยับ · แต่ภาษี/ค่าโอนที่ยังว่าง (ติ๊กจ่ายก่อน 19b โดยไม่เคยบันทึกรายการหัก)
+    //   ให้คิดกลับมาให้ เดิมคืนค่าว่าง ทำให้ภาษีหายทั้งหมดและเงินรับสุทธิเกินจริง
     const paid=!!(((this.state.subMonthMeta||{})[k]||{}).paid);
     const old=String(month||'')<SUB_DED_FROM;   // เดือนเก่ากว่าที่เริ่มใช้ = พฤติกรรมเดิมทุกอย่าง
-    const skip=paid||old;
     if(Array.isArray(saved)){
-      if(skip)return saved;
+      if(old)return saved;
       // แถวภาษี/ค่าโอน ที่ยังเป็นโหมดอัตโนมัติ ให้คิดใหม่ตามค่าขนส่งล่าสุดเสมอ (เพิ่มเที่ยวทีหลังยอดก็ตาม)
       const _fee=this._subFeeAmount(plate,month);
       // รายการที่บันทึกไว้ก่อนรุ่นคิดอัตโนมัติ (17 ต.ค. 2569) ไม่มีป้าย auto และยอดมักเป็นว่าง/0
@@ -12871,12 +12871,13 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
       const _isAuto=(d)=>d.auto===true||(d.auto===undefined&&_blank(d));
       return saved.map(d=>{
         if(!d)return d;const l=String(d.label||'').trim();
+        if(paid&&!_blank(d))return d;
         if(l===SUB_WHT_LABEL&&_isAuto(d))return {...d,amount:this._subWhtAmount(plate,month),auto:true};
         if(l===SUB_TRANSFER_LABEL&&(_isAuto(d)||String(d.amount==null?'':d.amount).trim()===String(SUB_TRANSFER_FEE)))return {...d,amount:_fee,auto:true};
         return d;
       });
     }
-    if(skip)return SUB_DED_DEFAULTS.map(l=>({label:l,amount:''}));
+    if(old)return SUB_DED_DEFAULTS.map(l=>({label:l,amount:''}));
     return SUB_DED_DEFAULTS.map(l=>{
       if(l===SUB_WHT_LABEL)return {label:l,amount:this._subWhtAmount(plate,month),auto:true};
       if(l===SUB_TRANSFER_LABEL)return {label:l,amount:this._subFeeAmount(plate,month),auto:true};
