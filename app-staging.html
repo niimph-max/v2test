@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-19a · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-19b · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -529,7 +529,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-19a</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-19b</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -8226,7 +8226,7 @@
                       <div title="{{ r.dOtherTitle }}" style="padding:9px 8px;text-align:right;color:#b54708;">{{ r.dOther }}</div>
                       <div style="padding:9px 8px;text-align:right;font-weight:600;color:#b54708;">{{ r.ded }}</div>
                       <div style="{{ r.netStyle }}">{{ r.net }}</div>
-                      <div style="{{ r.statusStyle }}">{{ r.statusText }}</div>
+                      <label onClick="{{ r.onStop }}" title="ติ๊กเมื่อจ่ายเงินให้รถคันนี้แล้ว" style="{{ r.statusStyle }}"><input type="checkbox" checked="{{ r.paid }}" onChange="{{ r.onPaid }}" style="width:17px;height:17px;margin:0;flex:none;cursor:pointer;"> {{ r.statusText }}</label>
                     </div>
                   </sc-for>
                   <div style="{{ f.totRowStyle }}">
@@ -12892,7 +12892,11 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     this._saveSubDeds(k,list);};
   addSubMonthDeduct=(plate,month)=>{const k=plate+'|'+month;const list=this._subDedList(plate,month).map(x=>({...x}));list.push({label:'',amount:''});this._saveSubDeds(k,list);};
   removeSubMonthDeduct=(plate,month,i)=>{const k=plate+'|'+month;const list=this._subDedList(plate,month).map(x=>({...x}));list.splice(i,1);this._saveSubDeds(k,list);};
-  setSubMonthMeta=(plate,month,field,val)=>{const k=plate+'|'+month;const cur={...(this.state.subMonthMeta||{})};cur[k]={...(cur[k]||{}),[field]:val};try{localStorage.setItem('subMonthMeta_v1',JSON.stringify(cur));}catch(e){}this._kvTouch('subMonthMeta',k,cur);this.setState({subMonthMeta:cur});};
+  // ★ v.2026-12-19b: ก่อนติ๊ก "จ่ายแล้ว" บันทึกรายการหักตามยอดที่เห็นตอนนั้นไว้ก่อน
+  //   เดิมรถที่ภาษี/ค่าโอนคิดอัตโนมัติ (ยังไม่เคยบันทึก) พอติ๊กจ่ายแล้ว _subDedList คืนค่าว่าง ยอดหักหาย เงินรับสุทธิเกินจริง
+  setSubMonthMeta=(plate,month,field,val)=>{const k=plate+'|'+month;
+    if(field==='paid'&&val&&!(((this.state.subMonthMeta||{})[k]||{}).paid)&&String(month||'')>=SUB_DED_FROM)this._saveSubDeds(k,this._subDedList(plate,month).map(x=>({...x})));
+    const cur={...(this.state.subMonthMeta||{})};cur[k]={...(cur[k]||{}),[field]:val};try{localStorage.setItem('subMonthMeta_v1',JSON.stringify(cur));}catch(e){}this._kvTouch('subMonthMeta',k,cur);this.setState({subMonthMeta:cur});};
   _bahtText(n){const _a=Math.abs(Number(n)||0);const _b=Math.floor(_a+1e-9);const _st=Math.round((_a-_b)*100);if(_st>0){const _bt=this._bahtTextInt(_b).replace(/บาทถ้วน$/,'บาท');const _sg=this._bahtTextInt(_st).replace(/บาทถ้วน$/,'สตางค์');return _bt+_sg;}return this._bahtTextInt(_b);}
   _bahtTextInt(n){n=Math.round(Math.abs(n));if(n===0)return 'ศูนย์บาทถ้วน';const t=['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];const p=['','สิบ','ร้อย','พัน','หมื่น','แสน','ล้าน'];const conv=(num)=>{let s='';const str=String(num);const len=str.length;for(let i=0;i<len;i++){const d=parseInt(str[i]);const pos=len-i-1;if(d===0)continue;if(pos===1&&d===1)s+='สิบ';else if(pos===1&&d===2)s+='ยี่สิบ';else if(pos===0&&d===1&&len>1)s+='เอ็ด';else s+=t[d]+p[pos];}return s;};let baht=Math.floor(n);let out='';if(baht>=1000000){out+=conv(Math.floor(baht/1000000))+'ล้าน';baht=baht%1000000;}out+=conv(baht);return (out||'ศูนย์')+'บาทถ้วน';}
   // ===== จ่ายเบี้ยเลี้ยง/ค่าใช้จ่าย พขร. ทุก 15 วัน =====
@@ -17277,7 +17281,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
       out.spTotGross=B(D.tot.gross);out.spTotDed=B(D.tot.ded);out.spTotNet=B(D.tot.net);out.spTotUnpaid=B(D.tot.unpaid);
       out.spDedHeads=SUB_DED_DEFAULTS.map(l=>({label:l}));
       out.onSpPrint=this.printSubPaySummary;out.onSpExport=this.exportSubPaySummary;
-      const _rowGrid='display:grid;grid-template-columns:130px minmax(140px,1fr) 92px 92px 52px 100px 92px 92px 92px 78px 84px 78px 92px 104px 78px;font-size:12px;align-items:center;';
+      const _rowGrid='display:grid;grid-template-columns:130px minmax(140px,1fr) 92px 92px 52px 100px 92px 92px 92px 78px 84px 78px 92px 104px 106px;font-size:12px;align-items:center;';
       out.spRowHead=_rowGrid+'background:#fbfcfe;border-bottom:1px solid #eef0f3;font-weight:600;color:#667085;font-size:11px;';
       out.spDays=D.days.map(d=>({
         dateLabel:this.thaiDate(d.payDate),count:d.count,
@@ -17299,7 +17303,9 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
             dOther:Bz(r.other),dOtherTitle:r.otherLabels,ded:Bz(r.ded),net:B(r.net),
             netStyle:'padding:9px 8px;text-align:right;font-weight:800;color:'+(r.net<0?'#b42318':'#067647')+';',
             statusText:r.paid?'จ่ายแล้ว':'รอจ่าย',
-            statusStyle:'padding:9px 10px;font-size:11.5px;font-weight:700;color:'+(r.paid?'#067647':'#b54708')+';',
+            // ★ v.2026-12-19b: ติ๊กจ่ายแล้วจากตารางนี้ได้เลย (ค่าเดียวกับช่อง "จ่ายเงินแล้ว" ในรายงานรายเที่ยว)
+            paid:r.paid,onPaid:(e)=>this.setSubMonthMeta(r.plate,r.month,'paid',e.target.checked),onStop:(e)=>e.stopPropagation(),
+            statusStyle:'display:flex;align-items:center;gap:7px;align-self:stretch;cursor:pointer;white-space:nowrap;padding:9px 10px;font-size:11.5px;font-weight:700;color:'+(r.paid?'#067647':'#b54708')+';',
             rowStyle:_rowGrid+'cursor:pointer;'+(i>0?'border-top:1px solid #f4f6f8;':''),
             onOpen:()=>{const q=r.month.split('-');const last=new Date(parseInt(q[0],10),parseInt(q[1],10),0).getDate();
               this.setState({section:'efficiency',effView:'tripreport',effTripDept:'sub',effTruckFilter:r.plate,
