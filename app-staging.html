@@ -224,7 +224,7 @@
       </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-18a · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-19a · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -529,7 +529,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-18a</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-19a</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -1783,6 +1783,16 @@
     <!-- ===== DASHBOARD ===== -->
     <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
     <div style="{{ dashWrapStyle }}">
+      <!-- ราคาน้ำมันวันนี้ (ดึงไม่ได้ = ซ่อนทั้งแถบ) -->
+      <sc-if value="{{ fuelBarShow }}" hint-placeholder-val="{{ true }}">
+      <div style="background:#16263a;color:#c7d6e6;border-radius:12px;padding:10px 18px;margin-bottom:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;font-size:13.5px;">
+        <span style="color:#f4c777;font-weight:700;">⛽ ราคาน้ำมัน ปตท. <span style="color:#9db4cb;font-weight:400;">{{ fuelBarDate }}</span></span>
+        <sc-for list="{{ fuelBarList }}" as="f" hint-placeholder-count="5">
+          <span style="white-space:nowrap;">{{ f.name }} <b style="color:#fff;font-weight:700;font-variant-numeric:tabular-nums;">{{ f.price }}</b></span>
+        </sc-for>
+        <span style="color:#9db4cb;font-size:12px;white-space:nowrap;">บาท/ลิตร · กทม.</span>
+      </div>
+      </sc-if>
       <div style="position:relative;overflow:hidden;background:linear-gradient(120deg,#E8A33D 0%,#E29A2E 55%,#D68A22 100%);border-radius:18px;padding:26px 28px;margin-bottom:24px;box-shadow:0 8px 24px rgba(184,120,20,.26);">
         <div style="position:absolute;right:-26px;top:-34px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.30),transparent 70%);"></div>
         <div style="position:absolute;right:74px;bottom:-50px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(22,38,58,.16),transparent 70%);"></div>
@@ -9976,7 +9986,33 @@ class Component extends DCLogic {
   state={truckFleetFilter:'all',fuelCr:(()=>{try{const s=localStorage.getItem('fuelCr_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),fcPreview:null,fcErr:'',fcBusy:false,fcFrom:'',fcTo:'',fcPostDate:'',fcIncPosted:false,shPreview:null,shErr:'',shBusy:false,shFrom:'',shTo:'',shIncPosted:false,letters:(()=>{try{const s=localStorage.getItem('letters_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),ltDraft:null,rateQuotes:(()=>{try{const s=localStorage.getItem('rateQuotes_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),rqDraft:null,rqFormOpen:false,rqErr:'',rqQ:'',rqStatusF:'all',payroll:[],prLoaded:false,prMonth:'',prEdit:'',prDirty:false,prErr:'',ltFormOpen:false,ltErr:'',ltQ:'',ltYear:'all',drvChk:(()=>{try{const s=localStorage.getItem('drvChk_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),news:(()=>{try{const s=localStorage.getItem('news_v1');if(s){const a=JSON.parse(s);if(Array.isArray(a))return a;}}catch(e){}return [];})(),periodLock:(()=>{try{const s=localStorage.getItem('periodLock_v1');if(s){const o=JSON.parse(s);if(o&&typeof o==='object')return o;}}catch(e){}return {months:[],reqs:[]};})(),jobs:(()=>{try{const j=localStorage.getItem('jobReg_v1');if(j){const a=JSON.parse(j);if(Array.isArray(a))return a.map(normJob);}}catch(e){}return [];})(),orders:(()=>{try{const o=localStorage.getItem('orderReg_v1');if(o){const a=JSON.parse(o);if(Array.isArray(a))return a.map(normOrder);}}catch(e){}return [];})(),customers:(()=>{try{const c=localStorage.getItem('customerReg_v1');if(c){const a=JSON.parse(c);if(Array.isArray(a))return a.map(normCustomer);}}catch(e){}return [];})(),origins:(()=>{try{const g=localStorage.getItem('originReg_v1');if(g){const a=JSON.parse(g);if(Array.isArray(a))return a.map(normOrigin);}}catch(e){}return [];})(),auth:(()=>{try{return JSON.parse(localStorage.getItem('fleet_auth_v1')||'null');}catch(e){return null;}})(),loginUser:'',loginPin:'',loginError:'',loginReturning:(()=>{try{return !!localStorage.getItem('lf_returning_v1')||!!localStorage.getItem('fleet_auth_v1');}catch(e){return false;}})(),companyUnlocked:(()=>{try{return !!localStorage.getItem('lf_company_ok_v1')||!!localStorage.getItem('lf_returning_v1')||!!localStorage.getItem('fleet_auth_v1');}catch(e){return false;}})(),companyCodeInput:'',companyGateError:'',companyLoginCode:(()=>{try{return localStorage.getItem('lf_login_code_v1')||'';}catch(e){return '';}})(),usersLoading:(()=>{try{return (JSON.parse(localStorage.getItem('fleet_users_v1')||'[]')).length===0;}catch(e){return true;}})(),usersLoadFailed:false,appUsers:(()=>{try{return JSON.parse(localStorage.getItem('fleet_users_v1')||'[]');}catch(e){return [];}})(),userDraft:null,issueText:'',issueSent:false,drivers:(()=>{try{const s=JSON.parse(localStorage.getItem('driverReg_v2'));if(Array.isArray(s)&&s.length)return s.map(normDriver);}catch(e){}return [];})(),view:'list',selectedCode:null,search:'',fleet:'all',statusFilter:'all',draft:null,isNew:false,editingCode:null,formError:'',sidebarOpen:true,historyFormOpen:false,historyDraft:null,maintFormOpen:false,maintDraft:null,section:'dashboard',inspections:(()=>{try{return JSON.parse(localStorage.getItem('inspectReg_v1')||'[]');}catch(e){return [];}})(),inspectView:'list',inspectDraft:null,inspectTab:'veh',inspectSearch:'',inspectFilterDate:'',inspectFilterStatus:'all',tireTruck:'',tireDept:'',tireTab:'patch',tirePatches:(()=>{try{return JSON.parse(localStorage.getItem('tirePatch_v1')||'[]');}catch(e){return [];}})(),tirePatchDraft:null,tirePatchError:'',tireMoves:(()=>{try{return JSON.parse(localStorage.getItem('tireMove_v1')||'[]');}catch(e){return [];}})(),tireMoveDraft:null,tireMoveError:'',trucks:(()=>{try{const s=JSON.parse(localStorage.getItem('truckReg_v1'));if(Array.isArray(s)&&s.length)return s.map(normTruck);}catch(e){}return [];})(),truckView:'list',truckViewMode:'card',truckSelectedId:null,truckSearch:'',truckDeptFilter:'all',truckStatusFilter:'all',truckDraft:null,truckIsNew:false,truckFormError:'',syncStatus:'idle',jobs:[],jobView:'list',jobSearch:'',jobDateFrom:new Date().toISOString().slice(0,10),jobDateTo:new Date().toISOString().slice(0,10),jobDpFilter:'all',jobDraft:null,jobIsNew:false,jobFormError:'',jobQrVisible:false,jobQrImgUrl:'',jobQrText:'',savedJobQrVisible:false,savedJobQrImgUrl:'',savedJobQrText:'',savedJobNo:'',pinUnlocked:false,pinModalOpen:false,pinInput:'',pinError:'',qrBaseUrl:'',effView:'monthly',settleModalOpen:false,settleDraft:null,effSettleStatus:'all',effSettleTruck:'all',effMonth:new Date().toISOString().slice(0,7),effTruckFilter:'',driverSort:{col:'',dir:'asc'},truckSort:{col:'',dir:'asc'},truckSortKeys:[],orders:[],customers:[],origins:[],hiddenCustomers:[],hiddenOrigins:[],jobAddingCustomer:false,jobAddingOrigin:false,orderAddingOrigin:false,selectedOrderIds:[],orderDateFrom:'',orderDateTo:'',dispatchers:[],fleets:[],dpoints:[],jobAddingDispatcher:false,importOpen:false,importText:'',importPreview:null,importError:'',jobEditDetails:false,jobShowExpenses:false,jobShowTracking:false,orderView:'list',orderDraft:null,orderIsNew:false,orderFormError:'',orderSearch:'',orderStatusFilter:'pending',orderAddingCustomer:false,office:(()=>{try{const s=JSON.parse(localStorage.getItem('officeReg_v1'));if(Array.isArray(s)&&s.length)return s.map(normOffice);}catch(e){}return [];})(),officeView:'list',officeSelectedCode:null,officeSearch:'',officeDept:'all',officeDraft:null,officeIsNew:false,officeFormError:'',officeTab:'info',officeHistFormOpen:false,officeHistDraft:null,officeLeaveFormOpen:false,oleaveDraft:null,driverTab:'info',dleaveDraft:null,truckTab:'info',histRepDraft:null,histRepError:'',histRepFM:'',histRepFT:'all',histRepSearch:'',officeHistError:'',oleaveError:'',ohistFM:'',ohistFT:'all',ohistSearch:'',oleaveFM:'',oleaveFT:'all',oleaveSearch:'',orepTab:'leave',officeDepts:(()=>{try{const s=JSON.parse(localStorage.getItem('officeDepts_v1'));return Array.isArray(s)&&s.length?s:OFFICE_DEPTS.slice();}catch(e){return OFFICE_DEPTS.slice();}})(),company:(()=>{try{var c=JSON.parse(localStorage.getItem('companyProfile_v1'));if(c&&c.name&&(!c._cid||c._cid===COMPANY_ID))return c;}catch(e){}return {name:'',recipients:[{name:'',email:''},{name:'',email:''},{name:'',email:''}]};})(),leaveDraft:null,leaveError:'',leaveFilterMonth:'',leaveFilterType:'all',leaveSearch:'',odoDraft:null,maintRecDraft:null,maintRecError:'',maintFilterMonth:'',maintFilterType:'all',maintSearch:'',acDraft:null,acError:'',acFilterMonth:'',acFilterStatus:'all',acSearch:'',dailyFrom:'',dailyTo:'',dailyCopied:false};
 
   componentWillUnmount(){if(this._gpsSim)clearInterval(this._gpsSim);window.removeEventListener('beforeunload',this._beforeUnload);if(this._wheelGuard)window.removeEventListener('wheel',this._wheelGuard);if(this._pollTimer)clearInterval(this._pollTimer);if(this._fullTimer)clearInterval(this._fullTimer);if(this._flushTimer)clearInterval(this._flushTimer);if(this._visHandler)document.removeEventListener('visibilitychange',this._visHandler);}
+  // ===== ราคาน้ำมันวันนี้ (หน้าภาพรวมระบบ) v.2026-12-19a =====
+  // แหล่งเดียวกับหน้าแรก landing: api.chnwt.dev · cache ร่วมกันใน lf_fuel_v1 · ไม่เกี่ยวกับ Supabase/circuit breaker
+  // ของใน cache ใหม่กว่า 1 ชม. = ไม่ดึงซ้ำ · เก่ากว่า 24 ชม. = ไม่แสดง
+  _fuelBarLoad=async()=>{
+    const KEY='lf_fuel_v1';let old=null;
+    try{old=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+    if(old&&Array.isArray(old.list)&&old.list.length){
+      if(!this.state.fuelBar||this.state.fuelBar.at!==old.at)this.setState({fuelBar:old});
+      if(Date.now()-old.at<36e5)return;
+    }
+    if(this._fuelBarBusy)return;this._fuelBarBusy=true;
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
+    try{
+      const res=await fetch('https://api.chnwt.dev/thai-oil-api/latest',{signal:ctl.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const r=(await res.json()).response,ptt=r.stations.ptt;
+      const list=[['diesel','ดีเซล'],['diesel_b20','ดีเซล B20'],['premium_diesel','ดีเซลพรีเมียม'],['gasohol_95','แก๊สโซฮอล์ 95'],['gasohol_91','แก๊สโซฮอล์ 91'],['gasohol_e20','E20']]
+        .map(k=>{const n=parseFloat((ptt[k[0]]||{}).price);return{name:k[1],price:n>5&&n<200?n.toFixed(2):''};}).filter(x=>x.price);
+      if(!list.length||list[0].name!=='ดีเซล')throw new Error('no diesel price');
+      const fb={at:Date.now(),date:String(r.date||''),list};
+      this.setState({fuelBar:fb});
+      try{localStorage.setItem(KEY,JSON.stringify(fb));}catch(e){}
+    }catch(e){console.warn('[fuel bar]',e&&e.message);}
+    finally{clearTimeout(t);this._fuelBarBusy=false;}
+  };
   componentDidMount(){
+    this._fuelBarLoad();this._fuelBarTimer=setInterval(this._fuelBarLoad,30*60*1000);
     sbRestoreSession();
     // default ตัวกรองวันที่ (หน้าจ่ายงาน + บันทึกการจ่ายงาน) = เดือนปัจจุบัน กันงานเก่าล้นหน้า และกันเข้าใจผิดว่างานหาย
     try{const _bk=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const _ym=_bk.slice(0,7);const _y=+_ym.slice(0,4),_m=+_ym.slice(5,7);const _last=new Date(_y,_m,0).getDate();const _from=_ym+'-01';const _to=_ym+'-'+String(_last).padStart(2,'0');this.setState({jobDateFrom:_from,jobDateTo:_to,orderDateFrom:_from,orderDateTo:_to});}catch(e){}
@@ -11234,7 +11270,7 @@ class Component extends DCLogic {
     // ต่ออายุไม่ได้ → ไปหน้า login (ไม่ลบ cache/pending — เข้าระบบใหม่แล้วข้อมูลจะซิงค์ขึ้นเอง)
     this.setState({sessionDead:false,auth:null});
   };
-  onGoDashboard=()=>{this.setState({section:'dashboard'});this.scrollMain();this.trackRefresh(true);this._startDashGpsTimer();};
+  onGoDashboard=()=>{this.setState({section:'dashboard'});this._fuelBarLoad();this.scrollMain();this.trackRefresh(true);this._startDashGpsTimer();};
   _startDashGpsTimer(){if(this._dashGps)clearInterval(this._dashGps);this._dashGps=setInterval(()=>{if(this.state.section!=='dashboard'){clearInterval(this._dashGps);this._dashGps=null;return;}this.trackRefresh(false);},90000);}
   verifyCompanyCode=()=>{const inp=String(this.state.companyCodeInput||'').trim().toLowerCase();if(!inp){this.setState({companyGateError:'กรุณากรอกรหัสบริษัท'});return;}try{localStorage.setItem('lf_login_code_v1',inp);}catch(e){}this.setState({companyLoginCode:inp,companyUnlocked:true,companyGateError:'',companyCodeInput:''});};
   onCompanyCodeInput=(e)=>this.setState({companyCodeInput:e.target.value,companyGateError:''});
@@ -19358,6 +19394,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
         out.partAdjHas=out.partAdjRows.length>0;}
     }
     out.isDashboard=S.section==='dashboard'&&_can('dashboard');
+    {const _fb=S.fuelBar;out.fuelBarShow=!!(_fb&&Date.now()-_fb.at<864e5);out.fuelBarDate=_fb?_fb.date:'';out.fuelBarList=_fb?_fb.list:[];}
     {const _gl=S.gpsLive||[],_now=Date.now();
       out.dashTrackRows=_gl.map(r=>{
         const ageMin=r.ts?Math.max(0,Math.round((_now-new Date(r.ts).getTime())/60000)):9999;
