@@ -47,119 +47,6 @@
 </helmet>
 
 <div style="display:flex;min-height:100vh;width:100%;">
-  <sc-if value="{{ onbOpen }}" hint-placeholder-val="{{ false }}">
-  <div style="position:fixed;inset:0;z-index:10000;background:#0e1826;display:flex;font-family:'Sarabun',sans-serif;overflow:auto;">
-    <div style="width:40%;min-width:340px;flex:none;background:radial-gradient(900px 520px at 30% -12%, #21405f, #16263a 60%, #101a28);color:#fff;padding:48px 44px;display:flex;flex-direction:column;position:relative;overflow:hidden;">
-      <div style="position:absolute;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(232,163,61,.16),transparent 70%);top:-100px;right:-100px;pointer-events:none;"></div>
-      <div style="display:flex;align-items:center;gap:13px;position:relative;">
-        <div style="width:52px;height:52px;border-radius:13px;overflow:hidden;background:#16263a;display:flex;align-items:center;justify-content:center;padding:7px;box-shadow:0 6px 20px rgba(0,0,0,.35);">{{ brandIcon }}</div>
-        <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:21px;letter-spacing:.01em;">Lion<span style="color:#E8A33D;">Flow</span></div>
-      </div>
-      <div style="margin-top:46px;position:relative;">
-        <div style="font-size:12.5px;font-weight:700;color:#E8A33D;letter-spacing:.1em;margin-bottom:13px;">ตั้งค่าระบบครั้งแรก</div>
-        <div style="font-size:30px;font-weight:800;line-height:1.25;margin-bottom:14px;">ยินดีต้อนรับ<br>สู่ระบบงานขนส่ง</div>
-        <div style="font-size:14px;color:#aab8c8;line-height:1.7;max-width:310px;">ทำตาม 5 ขั้นตอนสั้นๆ เพื่อเตรียมระบบให้พร้อมใช้งาน — ตั้งชื่อบริษัท สร้างผู้ดูแล และกำหนดการแจ้งเตือน</div>
-      </div>
-      <div style="margin-top:38px;display:flex;flex-direction:column;position:relative;">
-        <sc-for list="{{ onbSteps }}" as="st" hint-placeholder-count="5">
-          <div style="{{ st.rowStyle }}">
-            <div style="{{ st.dotStyle }}">{{ st.dotText }}</div>
-            <div style="{{ st.labelStyle }}">{{ st.label }}</div>
-          </div>
-        </sc-for>
-      </div>
-      <div style="margin-top:auto;padding-top:30px;font-size:11px;color:#6b7d92;position:relative;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#cfd8e3;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-    </div>
-    <div style="flex:1;background:#fff;display:flex;flex-direction:column;min-width:0;">
-      <div style="padding:30px 44px 18px;border-bottom:1px solid #eef1f4;flex:none;">
-        <div style="font-size:13px;color:#98a2b3;font-weight:700;letter-spacing:.02em;">{{ onbStepLabel }}</div>
-        <div style="height:6px;background:#eef1f4;border-radius:99px;margin-top:12px;overflow:hidden;"><div style="height:100%;background:#2f6fb0;border-radius:99px;width:{{ onbProgressPct }};transition:width .25s;"></div></div>
-      </div>
-      <div style="padding:30px 44px;overflow:auto;flex:1;">
-
-        <sc-if value="{{ onbIs1 }}" hint-placeholder-val="{{ false }}">
-        <div style="font-size:18px;font-weight:800;color:#16263a;margin-bottom:4px;">1 · ชื่อบริษัท</div>
-        <div style="font-size:13px;color:#667085;margin-bottom:18px;">ชื่อนี้จะแสดงบนหัวระบบและหน้าล็อกอิน (แก้ภายหลังได้ที่หน้าตั้งค่า)</div>
-        <label style="display:block;font-size:12px;color:#475467;font-weight:600;margin-bottom:5px;">ชื่อบริษัท</label>
-        <input value="{{ coNameVal }}" onInput="{{ onCoName }}" placeholder="บริษัท ... จำกัด" style="width:100%;padding:11px 13px;border:1px solid #d0d5dd;border-radius:9px;font-size:15px;color:#1d2b3a;box-sizing:border-box;">
-        <label style="display:block;font-size:12px;color:#475467;font-weight:600;margin:16px 0 5px;">รหัสบริษัท (สำหรับเข้าระบบ)</label>
-        <input value="{{ coCodeVal }}" onInput="{{ onCoCode }}" placeholder="เช่น mycompany2026" style="width:100%;padding:11px 13px;border:1px solid #d0d5dd;border-radius:9px;font-size:15px;color:#1d2b3a;box-sizing:border-box;">
-        <div style="font-size:12px;color:#98a2b3;margin-top:6px;line-height:1.5;">พนักงานต้องกรอกรหัสนี้ก่อนเข้าหน้าล็อกอิน — ตั้งรหัสที่จำง่ายและแชร์เฉพาะคนในบริษัท (เว้นว่างได้ถ้าไม่ต้องการด่านนี้)</div>
-        </sc-if>
-
-        <sc-if value="{{ onbIs2 }}" hint-placeholder-val="{{ false }}">
-        <div style="font-size:18px;font-weight:800;color:#16263a;margin-bottom:4px;">2 · บัญชีผู้ดูแลระบบ (Admin)</div>
-        <div style="font-size:13px;color:#667085;margin-bottom:18px;">เข้าถึงได้ทุกเมนูรวมถึงหน้าตั้งค่า — ใช้ล็อกอินครั้งแรก</div>
-        <div style="display:grid;grid-template-columns:1fr;gap:14px;">
-          <div><label style="display:block;font-size:12px;color:#475467;font-weight:600;margin-bottom:5px;">ชื่อที่แสดง</label><input value="{{ onbAdminName }}" onInput="{{ onSetOnbAdminName }}" placeholder="เช่น ผู้จัดการ" style="width:100%;padding:10px 12px;border:1px solid #d0d5dd;border-radius:9px;font-size:14px;color:#1d2b3a;box-sizing:border-box;"></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
-            <div><label style="display:block;font-size:12px;color:#475467;font-weight:600;margin-bottom:5px;">ชื่อผู้ใช้ (ภาษาอังกฤษ)</label><input value="{{ onbAdminU }}" onInput="{{ onSetOnbAdminU }}" placeholder="admin" style="width:100%;padding:10px 12px;border:1px solid #d0d5dd;border-radius:9px;font-size:14px;color:#1d2b3a;box-sizing:border-box;"></div>
-            <div><label style="display:block;font-size:12px;color:#475467;font-weight:600;margin-bottom:5px;">PIN</label><input value="{{ onbAdminPin }}" onInput="{{ onSetOnbAdminPin }}" placeholder="เช่น 1234" style="width:100%;padding:10px 12px;border:1px solid #d0d5dd;border-radius:9px;font-size:14px;color:#1d2b3a;box-sizing:border-box;"></div>
-          </div>
-        </div>
-        <div style="font-size:12px;color:#98a2b3;margin-top:12px;line-height:1.5;">* กรอกครบทั้ง 3 ช่อง ระบบจะสร้างบัญชีและล็อกอินให้อัตโนมัติเมื่อกด "เสร็จสิ้น" — ถ้าเว้นว่างจะข้ามขั้นนี้</div>
-        </sc-if>
-
-        <sc-if value="{{ onbIs3 }}" hint-placeholder-val="{{ false }}">
-        <div style="font-size:18px;font-weight:800;color:#16263a;margin-bottom:4px;">3 · เพิ่มผู้ใช้คนอื่น (ไม่บังคับ)</div>
-        <div style="font-size:13px;color:#667085;margin-bottom:16px;">กำหนด username / PIN และเลือกสิทธิ์เข้าถึงแต่ละส่วน</div>
-        <button onClick="{{ onOpenUser }}" style="padding:8px 14px;background:#2f6fb0;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:14px;">+ เพิ่มผู้ใช้</button>
-        <sc-if value="{{ userFormOpen }}" hint-placeholder-val="{{ false }}">
-        <div style="background:#f8fafc;border:1px solid #eef1f4;border-radius:10px;padding:16px;margin-bottom:14px;">
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px;">
-            <div><label style="display:block;font-size:11.5px;color:#667085;font-weight:600;margin-bottom:4px;">ชื่อผู้ใช้</label><input value="{{ udU }}" onInput="{{ onUdU }}" style="width:100%;padding:8px 10px;border:1px solid #d0d5dd;border-radius:8px;font-size:13px;box-sizing:border-box;"></div>
-            <div><label style="display:block;font-size:11.5px;color:#667085;font-weight:600;margin-bottom:4px;">ชื่อที่แสดง</label><input value="{{ udName }}" onInput="{{ onUdName }}" style="width:100%;padding:8px 10px;border:1px solid #d0d5dd;border-radius:8px;font-size:13px;box-sizing:border-box;"></div>
-            <div><label style="display:block;font-size:11.5px;color:#667085;font-weight:600;margin-bottom:4px;">PIN</label><input value="{{ udPin }}" onInput="{{ onUdPin }}" style="width:100%;padding:8px 10px;border:1px solid #d0d5dd;border-radius:8px;font-size:13px;box-sizing:border-box;"></div>
-          </div>
-          <div style="font-size:12px;color:#475467;font-weight:600;margin-bottom:8px;">สิทธิ์เข้าถึง (ติ๊กได้หลายส่วน)</div>
-          <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px;">
-            <sc-for list="{{ udSecs }}" as="s" hint-placeholder-count="4"><label style="display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#1d2b3a;cursor:pointer;"><input type="checkbox" checked="{{ s.checked }}" onChange="{{ s.onToggle }}" style="width:16px;height:16px;">{{ s.l }}</label></sc-for>
-          </div>
-          <div style="display:flex;gap:10px;"><button onClick="{{ onSaveUser }}" style="padding:9px 18px;background:#2f6fb0;color:#fff;border:none;border-radius:8px;font-size:13.5px;font-weight:700;cursor:pointer;">บันทึก</button><button onClick="{{ onCancelUser }}" style="padding:9px 16px;background:#f4f6f8;color:#475467;border:1px solid #e0e4e9;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;">ยกเลิก</button></div>
-        </div>
-        </sc-if>
-        <sc-if value="{{ settingsUsersEmpty }}" hint-placeholder-val="{{ true }}"><div style="padding:18px;text-align:center;color:#b0b8c2;font-size:13px;">ยังไม่มีผู้ใช้เพิ่มเติม</div></sc-if>
-        <sc-for list="{{ settingsUserRows }}" as="r" hint-placeholder-count="0">
-          <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f4f6f8;">
-            <div style="width:160px;flex:none;"><div style="font-size:13.5px;font-weight:600;color:#1d2b3a;">{{ r.name }}</div><div style="font-size:11.5px;color:#98a2b3;">{{ r.uname }}</div></div>
-            <div style="flex:1;font-size:12px;color:#667085;">{{ r.secText }}</div>
-            <button onClick="{{ r.onEdit }}" style="padding:6px 12px;background:#eff4ff;color:#175cd3;border:1px solid #d3e2fb;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;">แก้ไข</button>
-            <button onClick="{{ r.onDelete }}" style="padding:6px 10px;background:#fef3f2;color:#b42318;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;">✕</button>
-          </div>
-        </sc-for>
-        </sc-if>
-
-        <sc-if value="{{ onbIs4 }}" hint-placeholder-val="{{ false }}">
-        <div style="font-size:18px;font-weight:800;color:#16263a;margin-bottom:4px;">4 · การแจ้งเตือนทางอีเมล</div>
-        <div style="font-size:13px;color:#667085;margin-bottom:16px;">ผู้รับสูงสุด 3 คน + เลือกชนิดรายงานที่จะแจ้ง</div>
-        <sc-for list="{{ coRecipients }}" as="r" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-bottom:10px;"><input value="{{ r.name }}" onInput="{{ r.onName }}" placeholder="ชื่อผู้รับ" style="padding:9px 11px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;color:#1d2b3a;box-sizing:border-box;"><input value="{{ r.email }}" onInput="{{ r.onEmail }}" placeholder="อีเมล" style="padding:9px 11px;border:1px solid #d0d5dd;border-radius:8px;font-size:14px;color:#1d2b3a;box-sizing:border-box;"></div></sc-for>
-        <div style="margin-top:14px;display:flex;flex-direction:column;gap:9px;">
-          <label style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border:1px solid #e4e7ec;border-radius:10px;cursor:pointer;"><span style="font-size:13.5px;color:#1d2b3a;font-weight:600;">🏖️ บันทึกการลา</span><input type="checkbox" checked="{{ notifLeave }}" onChange="{{ onToggleNotifLeave }}" style="width:18px;height:18px;cursor:pointer;accent-color:#2f6fb0;"></label>
-          <label style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border:1px solid #e4e7ec;border-radius:10px;cursor:pointer;"><span style="font-size:13.5px;color:#1d2b3a;font-weight:600;">📝 บันทึกประวัติ</span><input type="checkbox" checked="{{ notifHistory }}" onChange="{{ onToggleNotifHistory }}" style="width:18px;height:18px;cursor:pointer;accent-color:#2f6fb0;"></label>
-          <label style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border:1px solid #e4e7ec;border-radius:10px;cursor:pointer;"><span style="font-size:13.5px;color:#1d2b3a;font-weight:600;">⚠️ รายงานอุบัติเหตุ</span><input type="checkbox" checked="{{ notifAccident }}" onChange="{{ onToggleNotifAccident }}" style="width:18px;height:18px;cursor:pointer;accent-color:#2f6fb0;"></label>
-        </div>
-        </sc-if>
-
-        <sc-if value="{{ onbIs5 }}" hint-placeholder-val="{{ false }}">
-        <div style="font-size:18px;font-weight:800;color:#16263a;margin-bottom:4px;">5 · URL เว็บสำหรับ QR Code</div>
-        <div style="font-size:13px;color:#667085;margin-bottom:16px;">ลิงก์ที่ฝังใน QR ให้ พขร. สแกนเปิดหน้ามือถือ</div>
-        <input value="{{ qrBaseUrl }}" onInput="{{ onSetQrBaseUrl }}" placeholder="https://lionflowapp.com/" style="width:100%;padding:11px 13px;border:1px solid #d0d5dd;border-radius:9px;font-size:14px;color:#1d2b3a;box-sizing:border-box;">
-        <div style="font-size:12px;color:#98a2b3;margin-top:8px;">ถ้าว่างไว้ = ใช้ lionflowapp.com</div>
-        </sc-if>
-
-      </div>
-      <div style="padding:16px 44px 22px;border-top:1px solid #eef1f4;display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;">
-        <button onClick="{{ onOnbBack }}" style="padding:9px 16px;background:#f4f6f8;color:#475467;border:1px solid #e0e4e9;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;">← ย้อนกลับ</button>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <button onClick="{{ onCloseOnb }}" style="padding:9px 14px;background:transparent;color:#98a2b3;border:none;font-size:13px;font-weight:600;cursor:pointer;">ข้ามไปก่อน</button>
-          <sc-if value="{{ onbIs5 }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onOnbFinish }}" style="padding:10px 24px;background:#067647;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;">✓ เสร็จสิ้น</button></sc-if>
-          <sc-if value="{{ onbNotLast }}" hint-placeholder-val="{{ true }}"><button onClick="{{ onOnbNext }}" style="padding:10px 24px;background:#2f6fb0;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;">ถัดไป →</button></sc-if>
-        </div>
-      </div>
-    </div>
-  </div>
-  </sc-if>
-
   <sc-if value="{{ sessionDead }}" hint-placeholder-val="{{ false }}">
   <div style="position:fixed;top:0;left:0;right:0;z-index:10001;background:#b42318;color:#fff;padding:11px 16px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;box-shadow:0 4px 18px rgba(0,0,0,.28);font-size:13.5px;">
     <span style="font-weight:700;">⚠ เซสชันหมดอายุ — การบันทึกจะยังไม่ขึ้นระบบจนกว่าจะเข้าสู่ระบบใหม่</span>
@@ -173,23 +60,12 @@
       <div style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:24px;">
         <div style="width:58px;height:58px;border-radius:14px;overflow:hidden;background:#16263a;display:flex;align-items:center;justify-content:center;margin-bottom:14px;padding:7px;">{{ brandIcon }}</div>
         <div style="font-size:18px;font-weight:800;color:#16263a;">ระบบงานขนส่งสินค้า</div>
-        <sc-if value="{{ showCompanyGate }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#7c90a4;margin-top:3px;">กรอกรหัสบริษัทเพื่อเข้าใช้งาน</div></sc-if>
         <sc-if value="{{ showLoginForm }}" hint-placeholder-val="{{ true }}">
           <sc-if value="{{ loginShowCompany }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#7c90a4;margin-top:3px;">{{ loginCompanyText }}</div></sc-if>
           <sc-if value="{{ loginFirstTime }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#7c90a4;margin-top:3px;">กรุณาเข้าสู่ระบบเพื่อใช้งาน</div></sc-if>
         </sc-if>
       </div>
 
-      <sc-if value="{{ showCompanyGate }}" hint-placeholder-val="{{ false }}">
-        <label style="display:block;font-size:12px;font-weight:600;color:#475467;margin-bottom:6px;">รหัสบริษัท</label>
-        <input value="{{ companyCodeInput }}" onInput="{{ onCompanyCodeInput }}" onKeyDown="{{ onCompanyCodeKey }}" placeholder="กรอกรหัสบริษัทของคุณ" style="width:100%;padding:11px 12px;border:1px solid #d0d5dd;border-radius:9px;font-size:15px;color:#1d2b3a;margin-bottom:8px;box-sizing:border-box;">
-        <sc-if value="{{ companyGateHasError }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#b42318;margin-bottom:6px;">⚠ {{ companyGateError }}</div></sc-if>
-        <button onClick="{{ onVerifyCompanyCode }}" style="width:100%;margin-top:8px;padding:12px;background:#2f6fb0;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;">ถัดไป →</button>
-        <div style="margin-top:18px;padding-top:16px;border-top:1px solid #eef1f4;text-align:center;">
-          <div style="font-size:12.5px;color:#667085;margin-bottom:9px;">ยังไม่มีรหัสบริษัท? สนใจใช้ LionFlow กับบริษัทของคุณ</div>
-          <a href="signup.html" style="display:inline-block;background:#E8A33D;color:#16263a;font-weight:800;font-size:13.5px;padding:10px 20px;border-radius:9px;text-decoration:none;">ขอเดโม / สมัครใช้งาน →</a>
-        </div>
-      </sc-if>
 
       <sc-if value="{{ showLoginForm }}" hint-placeholder-val="{{ true }}">
       <label style="display:block;font-size:12px;font-weight:600;color:#475467;margin-bottom:6px;">ผู้ใช้งาน</label>
@@ -215,16 +91,9 @@
       <input type="password" value="{{ loginPinVal }}" onInput="{{ onLoginPin }}" onKeyDown="{{ onLoginKey }}" placeholder="รหัสผ่าน" style="width:100%;padding:11px 12px;border:1px solid #d0d5dd;border-radius:9px;font-size:16px;letter-spacing:3px;color:#1d2b3a;margin-bottom:8px;box-sizing:border-box;">
       <sc-if value="{{ loginErrorVisible }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#b42318;margin-bottom:6px;">⚠ {{ loginErrorText }}</div></sc-if>
       <button onClick="{{ onDoLogin }}" style="width:100%;margin-top:8px;padding:12px;background:#2f6fb0;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;">เข้าสู่ระบบ</button>
-      <sc-if value="{{ hasCompanyCode }}" hint-placeholder-val="{{ false }}">
-        <button onClick="{{ onRelockCompany }}" style="width:100%;margin-top:10px;padding:9px;background:transparent;color:#7c90a4;border:none;font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:underline;">‹ ใส่รหัสบริษัทใหม่</button>
-      </sc-if>
-      <div style="margin-top:18px;padding-top:14px;border-top:1px solid #eef1f4;font-size:11px;color:#98a2b3;line-height:1.7;">
-        <div style="font-weight:700;color:#667085;margin-bottom:3px;">เข้าใช้งานครั้งแรก</div>
-        ระบบยังไม่มีบัญชีผู้ใช้ — เปิดครั้งแรกจะมีตัวช่วยตั้งค่าให้สร้างบัญชีผู้ดูแล (admin) เอง
-      </div>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-19b · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-22a · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -529,7 +398,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-19b</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-22a</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -9492,6 +9361,8 @@ const LF_ENV=(function(){try{
   if(h==='lionflowapp.vercel.app')return 'prod';}catch(e){}return 'staging';})();
 const SUPABASE_URL=LF_ENVS[LF_ENV].url;
 const SUPABASE_KEY=LF_ENVS[LF_ENV].key;
+// v.2026-12-22a: ใช้บริษัทเดียว — ไม่ถามรหัสบริษัทหน้า login แล้ว (ทดสอบบริษัทอื่นบน staging ใช้ ?co=รหัส)
+const LF_LOGIN_CODE=(()=>{try{const q=new URLSearchParams(location.search).get('co');if(q&&/^[a-z0-9_-]{2,40}$/i.test(q))return q.toLowerCase();}catch(e){}return 'singthong';})();
 try{console.log('[LionFlow] env =',LF_ENV,'→',SUPABASE_URL);}catch(e){}
 try{window.addEventListener('error',function(ev){try{var log=JSON.parse(localStorage.getItem('lf_errlog')||'[]');log.unshift({t:new Date().toISOString(),m:String(ev.message||''),f:String(ev.filename||''),l:ev.lineno,c:ev.colno,s:String((ev.error&&ev.error.stack)||'').slice(0,1200)});localStorage.setItem('lf_errlog',JSON.stringify(log.slice(0,10)));}catch(e){}});}catch(e){}
 let LF_MODULES=null; // โมดูลที่บริษัทนี้เปิดใช้ (จาก companies.modules) — null = เปิดครบ
@@ -10098,7 +9969,7 @@ class Component extends DCLogic {
     // เซสชันตายจริง (refresh ล้ม + 401) → เตือนให้ login ใหม่ โดยไม่ลบข้อมูลในเครื่อง (ที่ค้าง pending จะถูกดันขึ้นหลัง login สำเร็จ)
     this._authDeadHandler=()=>{if(!this.state.sessionDead)this.setState({sessionDead:true});};
     window.addEventListener('lf-auth-dead',this._authDeadHandler);
-    try{if(!localStorage.getItem('onboardingDone_v1')){const _co=((this.state.company||{}).name||'').trim();const _us=(this.state.appUsers||[]).length;if(!_co&&!_us)this.setState({onbOpen:true,onbStep:1,onbAdmin:{u:'',pin:'',name:''}});}}catch(e){}
+    // v.2026-12-22a: เลิกเปิดตัวช่วยตั้งค่าระบบครั้งแรกอัตโนมัติ (ใช้บริษัทเดียว ไม่มีบริษัทใหม่มาตั้งค่าเอง)
   }
 
   pollJobProgress(){
@@ -11261,7 +11132,7 @@ class Component extends DCLogic {
     try{this.syncFromSheets();}catch(e){}
   };
   _wipeCompanyCache(){const keys=['truckReg_v1','driverReg_v2','officeReg_v1','jobReg_v1','orderReg_v1','customerReg_v1','originReg_v1','customerPending','customerTombstones','originPending','tirePatch_v1','tireMove_v1','inspectReg_v1','truckPendingPlates','driverPendingCodes','jobPendingIds','orderPendingIds','tirePatchPending','tireMovePending','inspectPending','officePending','woPending','truckTombstones','driverTombstones','tirePatchTomb','tireMoveTomb','inspectTomb','officeTomb','woTomb','deletedTruckPlates','deletedDriverCodes','companyProfile_v1','fleet_baseline','fleet_users_v1','lf_wo_v1','transport_autosave','fixedOverrides_v1'];keys.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});}
-  doLogin=async()=>{if(this._loginBusy)return;const lu=String(this.state.loginUser||'').trim();const pw=String(this.state.loginPin||'').trim();const code=String(this.state.companyLoginCode||localStorage.getItem('lf_login_code_v1')||'').trim().toLowerCase();if(!code){this.setState({companyUnlocked:false,loginError:'กรุณากรอกรหัสบริษัทก่อน'});return;}if(!lu){this.setState({loginError:'กรุณากรอกชื่อผู้ใช้'});return;}if(!pw){this.setState({loginError:'กรุณากรอกรหัสผ่าน'});return;}try{sbBreakerReset();}catch(e){}   // v.2026-08-28b: คนกดเข้าระบบเอง = ปลดเบรกเกอร์ค้างทันที (เคส Nantana ต้อง Ctrl+Shift+R)
+  doLogin=async()=>{if(this._loginBusy)return;const lu=String(this.state.loginUser||'').trim();const pw=String(this.state.loginPin||'').trim();const code=LF_LOGIN_CODE;if(!code){this.setState({companyUnlocked:false,loginError:'กรุณากรอกรหัสบริษัทก่อน'});return;}if(!lu){this.setState({loginError:'กรุณากรอกชื่อผู้ใช้'});return;}if(!pw){this.setState({loginError:'กรุณากรอกรหัสผ่าน'});return;}try{sbBreakerReset();}catch(e){}   // v.2026-08-28b: คนกดเข้าระบบเอง = ปลดเบรกเกอร์ค้างทันที (เคส Nantana ต้อง Ctrl+Shift+R)
     this.setState({loginError:'⏳ กำลังเข้าสู่ระบบ…'});this._loginBusy=true;const email=lu.toLowerCase().replace(/\s+/g,'')+'@'+code+'.lionflow';try{await sbSignIn(email,pw);const p=await (async()=>{let _e=null;for(let i=0;i<3;i++){try{return await sbLoadProfile();}catch(er){_e=er;if(i<2)await new Promise(r=>setTimeout(r,700*(i+1)));}}throw _e;})();const auth={u:p.username||lu,name:p.display_name||p.username||lu,role:p.is_admin?'admin':'custom',sections:(p.sections&&p.sections.length)?p.sections:null,company_id:p.company_id};let _coNm=code.toUpperCase();try{const cr=await fetch(SB_REST+'/companies?select=name&id=eq.'+encodeURIComponent(p.company_id),{headers:SB_HEADERS});const ca=await cr.json();if(Array.isArray(ca)&&ca[0]&&ca[0].name)_coNm=ca[0].name;}catch(e){}try{localStorage.setItem('lf_co_name_'+code,_coNm);}catch(e){}const _prevCo=(()=>{try{return localStorage.getItem('lf_active_company')||'';}catch(e){return '';}})();const _switch=_prevCo!==p.company_id;if(_switch){this._wipeCompanyCache();}try{localStorage.setItem('lf_active_company',p.company_id);}catch(e){}try{localStorage.setItem('fleet_auth_v1',JSON.stringify(auth));}catch(e){}this.setState(s=>Object.assign({auth:auth,loginPin:'',loginError:'',company:{...(s.company||{}),name:_coNm,code:code}},_switch?{trucks:[],drivers:[],office:[],jobs:[],orders:[],customers:[],origins:[],tirePatches:[],tireMoves:[],inspections:[],workOrders:undefined,appUsers:[]}:{},this._qdLanding((auth.sections&&auth.sections.length)?auth.sections:(ROLE_SECTIONS[auth.role]||[]),auth.role)));try{this.loadCloudMeta&&this.loadCloudMeta();}catch(e){}try{this.syncFromSheets&&this.syncFromSheets();}catch(e){}}catch(err){const m=String((err&&err.message)||'');const _pwBad=/invalid[ _]?(login|grant|credential)|credential|grant|email|password/i.test(m);const _rate=/rate|429|too many/i.test(m);const _to=/timeout|network|abort|failed to fetch/i.test(m);const _profile=/no_profile_row|โปรไฟล์|profile/i.test(m);if(_pwBad)sbSetSession(null);this.setState({loginError:_pwBad?'ชื่อผู้ใช้ / รหัสผ่าน / รหัสบริษัท ไม่ถูกต้อง':_to?'ต่อเซิร์ฟเวอร์ไม่สำเร็จ (เน็ตช้า/หลุด) — เช็กอินเทอร์เน็ตแล้วกดเข้าสู่ระบบอีกครั้ง (รหัสของคุณไม่ได้ผิด)':_rate?'ระบบจำกัดการเข้าชั่วคราว (กดเข้าระบบถี่เกินไป) — รอ 1-2 นาที แล้วลองอีกครั้ง รหัสของคุณไม่ได้ผิด':_profile?'รหัสผ่านถูกต้อง แต่ไม่มีข้อมูลผู้ใช้นี้ในระบบ (profiles) — แจ้งแอดมินให้สร้างบัญชีใหม่':('เข้าสู่ระบบไม่ได้: '+m)});}finally{this._loginBusy=false;}};
   doLogout=()=>{if(!window.confirm('ออกจากระบบ?'))return;try{sbSignOut();}catch(e){}try{localStorage.removeItem('fleet_auth_v1');}catch(e){}this.setState({auth:null,loginUser:'',loginPin:'',loginError:'',payroll:[],prLoaded:false,prEdit:'',prErr:''});};
   dismissSessionDead=async()=>{
@@ -18198,7 +18069,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     let _secs=[];(_rawSecs||[]).forEach(k=>{if(_EXP[k])_secs=_secs.concat(_EXP[k]);_secs.push(k);});
     const _can=(k)=>(_role==='admin')||_secs.indexOf(k)>=0;
     out.authed=!!S.auth;out.notAuthed=!S.auth;
-    {let _lc='';try{_lc=String(S.companyLoginCode||localStorage.getItem('lf_login_code_v1')||'').trim();}catch(e){_lc=String(S.companyLoginCode||'').trim();}out.showCompanyGate=!S.auth&&!_lc;out.showLoginForm=!S.auth&&!out.showCompanyGate;out.companyCodeInput=S.companyCodeInput||'';out.onCompanyCodeInput=this.onCompanyCodeInput;out.onCompanyCodeKey=this.onCompanyCodeKey;out.onVerifyCompanyCode=this.verifyCompanyCode;out.companyGateError=S.companyGateError||'';out.companyGateHasError=!!S.companyGateError;out.hasCompanyCode=!!_lc;out.loginShowCompany=!!_lc;{let _cn='';try{_cn=String(localStorage.getItem('lf_co_name_'+_lc)||'').trim();}catch(e){}out.loginCompanyText=_cn?(_cn+' · '+_lc):('บริษัท: '+_lc);}out.onRelockCompany=this.relockCompany;}
+    {const _lc=LF_LOGIN_CODE;out.showCompanyGate=!S.auth&&!_lc;out.showLoginForm=!S.auth&&!out.showCompanyGate;out.companyCodeInput=S.companyCodeInput||'';out.onCompanyCodeInput=this.onCompanyCodeInput;out.onCompanyCodeKey=this.onCompanyCodeKey;out.onVerifyCompanyCode=this.verifyCompanyCode;out.companyGateError=S.companyGateError||'';out.companyGateHasError=!!S.companyGateError;out.hasCompanyCode=false;{let _cn='';try{_cn=String(localStorage.getItem('lf_co_name_'+_lc)||'').trim();}catch(e){}out.loginCompanyText=_cn;out.loginShowCompany=!!_cn;}out.onRelockCompany=this.relockCompany;}
     out.userName=S.auth?S.auth.name:'';out.userRoleLabel=S.auth?(ROLE_LABEL[S.auth.role]||''):'';
     out.canDashboard=_can('dashboard');out.canOrders=_can('orders');out.canJobs=_can('jobs');out.canEff=_can('efficiency');out.canIncome=_can('income');out.canTrucks=_can('trucks');
     // 28a: canIncome = รายได้ & ค่าใช้จ่าย แยกสิทธิ์จากประสิทธิภาพ · 28j: คอมเมนต์ 28a เคยต่อท้ายบรรทัดจน out.canTrucks กลายเป็นคอมเมนต์ → เมนูรถบรรทุกหาย
