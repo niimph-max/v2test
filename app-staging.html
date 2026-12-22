@@ -93,7 +93,7 @@
       <button onClick="{{ onDoLogin }}" style="width:100%;margin-top:8px;padding:12px;background:#2f6fb0;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;">เข้าสู่ระบบ</button>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-22k · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-22l · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -398,7 +398,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-22k</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-22l</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -10080,7 +10080,7 @@ class Component extends DCLogic {
   //   คำสั่งดึงจากการกระทำของผู้ใช้ (ล็อกอิน/กู้คืน ฯลฯ) ระหว่างที่รอบก่อนยังวิ่ง → จำไว้แล้วดึงอีก 1 รอบเมื่อจบ · ค้างเกิน 5 นาทีถือว่ารอบนั้นตาย
   syncFromSheets(fromTimer){
     {const _n=Date.now();if(this._fsBusyAt&&_n-this._fsBusyAt<300000){if(!fromTimer)this._fsAgain=true;return;}
-      if(fromTimer&&this._fsEndAt&&_n-this._fsEndAt<Math.min(120000,Math.max(30000,this._fsDur||0)))return;}
+      if(fromTimer&&fromTimer!=='again'&&this._fsEndAt&&_n-this._fsEndAt<Math.min(120000,Math.max(20000,this._fsDur||0)))return;}
     if(!COMPANY_ID)return;   // v2.1: ยังไม่รู้บริษัท (โปรไฟล์โหลดไม่สำเร็จ) → ห้ามยิง query แบบไม่มี filter
     // ถ้าเพิ่ง push ไปไม่ถึง 10 วินาที อย่า sync ทับ
     if(this._lastPushAt && Date.now()-this._lastPushAt < 10000){
@@ -10088,7 +10088,7 @@ class Component extends DCLogic {
       return;
     }
     this._lastFullSyncAt=Date.now();this._fsBusyAt=Date.now();
-    const _fsDone=()=>{const _n=Date.now();this._fsDur=_n-(this._fsBusyAt||_n);this._fsBusyAt=0;this._fsEndAt=_n;if(this._fsAgain){this._fsAgain=false;setTimeout(()=>this.syncFromSheets(),500);}};
+    const _fsDone=()=>{const _n=Date.now();this._fsDur=_n-(this._fsBusyAt||_n);this._fsBusyAt=0;this._fsEndAt=_n;if(this._fsAgain){this._fsAgain=false;setTimeout(()=>this.syncFromSheets('again'),500);}};
     this.setState({syncStatus:'loading'});
     sbGetAll({delta:!!fromTimer})
       .then(data=>{
