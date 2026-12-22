@@ -93,7 +93,7 @@
       <button onClick="{{ onDoLogin }}" style="width:100%;margin-top:8px;padding:12px;background:#2f6fb0;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;">เข้าสู่ระบบ</button>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-22g · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-22h · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -398,7 +398,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-22g</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-22h</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -9289,26 +9289,29 @@ function lfSlimJSON(v){try{const a=JSON.parse(v);if(!Array.isArray(a))return v;r
 //   ช่วงที่ลดแล้วจำไว้ใน lf_trim_days (เครื่องนั้นเครื่องเดียว) · ใบงาน/ออร์เดอร์ที่ยังรอส่ง (jobPendingIds/orderPendingIds) เก็บไว้เสมอ
 //   ช่วงที่ลดแล้วไม่ดู _ft/_editedAt (ทดสอบแล้ว: ถ้าทุกใบมี _ft ใหม่ ตัดไม่ลงเลยสักใบ) — ของที่ยังไม่ขึ้น cloud คุมด้วยรายการรอส่งแทน
 //   ใบที่ถูกตัดไม่อยู่ใน state จนกว่า sync จะดึงจาก cloud และ sync เขียนสำเนาใหม่ (เติม LF_TRIM) → prev ของ _stampFields ยังครบ
+// ★ v.2026-12-22h: iPhone เต็มอีก (2.53M: truckReg 668k, jobReg 564k, inspectReg 422k) — ใบตรวจสภาพจากลิงก์ใบงานเพิ่มทุกเที่ยวแต่ไม่เคยถูกตัด
+//   → สำเนาใบตรวจสภาพในเครื่องเก็บ 7 วันล่าสุด (ตัดตามวันอย่างเดียว ไม่ตัดช่องว่าง เพราะไม่มีตัวเติมค่าคืนแบบ normJob) · ของเก่าดึงจาก cloud ทุกครั้งที่ sync
+const LF_TRIM_KEYS={jobReg_v1:1,orderReg_v1:1,inspectReg_v1:1},LF_INSPECT_DAYS=7;
 const LF_TRIM={},LF_TRIM_STEPS=[60,30,14,7];
 let LF_TRIM_DAYS=(()=>{try{const n=Number(localStorage.getItem('lf_trim_days'));return LF_TRIM_STEPS.indexOf(n)>=0?n:90;}catch(e){return 90;}})();
-function lfTrimSplit(k,a){const cutMs=Date.now()-LF_TRIM_DAYS*864e5;const cut=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date(cutMs));const keep=[],old=[];
-  let pend={};try{(JSON.parse(localStorage.getItem(k==='jobReg_v1'?'jobPendingIds':'orderPendingIds')||'[]')||[]).forEach(id=>{pend[String(id)]=1;});}catch(e){}
-  a.forEach(r=>{if(!r||typeof r!=='object'){keep.push(r);return;}if(pend[String(r.id)]){keep.push(r);return;}const d=String((k==='jobReg_v1'?r.date:(r.receivedDate||r.requiredDate))||'').slice(0,10);let rc=!d||d>=cut||(LF_TRIM_DAYS>=90&&Number(r._editedAt||0)>cutMs);
-    if(!rc&&LF_TRIM_DAYS>=90&&r._ft&&typeof r._ft==='object'){for(const x in r._ft){if(Number(r._ft[x]||0)>cutMs){rc=true;break;}}}
+function lfTrimSplit(k,a){const _days=k==='inspectReg_v1'?Math.min(LF_TRIM_DAYS,LF_INSPECT_DAYS):LF_TRIM_DAYS;const cutMs=Date.now()-_days*864e5;const cut=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date(cutMs));const keep=[],old=[];
+  let pend={};try{(JSON.parse(localStorage.getItem(k==='jobReg_v1'?'jobPendingIds':(k==='inspectReg_v1'?'inspectPending':'orderPendingIds'))||'[]')||[]).forEach(id=>{pend[String(id)]=1;});}catch(e){}
+  a.forEach(r=>{if(!r||typeof r!=='object'){keep.push(r);return;}if(pend[String(r.id)]){keep.push(r);return;}const d=String((k==='orderReg_v1'?(r.receivedDate||r.requiredDate):r.date)||'').slice(0,10);let rc=!d||d>=cut||(_days>=90&&Number(r._editedAt||0)>cutMs);
+    if(!rc&&_days>=90&&r._ft&&typeof r._ft==='object'){for(const x in r._ft){if(Number(r._ft[x]||0)>cutMs){rc=true;break;}}}
     if(!rc&&k==='orderReg_v1'&&!r.jobId&&!r.canceledAt&&r.status!=='ยกเลิก')rc=true;(rc?keep:old).push(r);});return [keep,old];}
-function lfSlimTrim(k,v){try{const a=JSON.parse(lfSlimJSON(v));if(!Array.isArray(a))return {v:lfSlimJSON(v),t:null};const p=lfTrimSplit(k,a);return {v:JSON.stringify(p[0]),t:p[1].length?JSON.stringify(p[1]):null};}catch(e){return {v:v,t:null};}}
+function lfSlimTrim(k,v){try{const s0=LF_SLIM_KEYS[k]?lfSlimJSON(v):v;const a=JSON.parse(s0);if(!Array.isArray(a))return {v:s0,t:null};const p=lfTrimSplit(k,a);return {v:JSON.stringify(p[0]),t:p[1].length?JSON.stringify(p[1]):null};}catch(e){return {v:v,t:null};}}
 (function(){try{const _o=Storage.prototype.setItem,_g=Storage.prototype.getItem,_r=Storage.prototype.removeItem;
   Storage.prototype.__lfRawGet=_g;   // ขนาดจริงในเครื่อง (ไม่รวมส่วนที่ต่อกลับจากหน่วยความจำ)
-  Storage.prototype.getItem=function(k){const v=_g.call(this,k);const t=(LF_SLIM_KEYS[k]&&this===window.localStorage)?LF_TRIM[k]:null;if(!t||typeof v!=='string'||v.charAt(0)!=='[')return v;return v.length<=2?t:(v.slice(0,-1)+','+t.slice(1));};
-  Storage.prototype.removeItem=function(k){if(LF_SLIM_KEYS[k]&&this===window.localStorage)delete LF_TRIM[k];return _r.call(this,k);};
+  Storage.prototype.getItem=function(k){const v=_g.call(this,k);const t=(LF_TRIM_KEYS[k]&&this===window.localStorage)?LF_TRIM[k]:null;if(!t||typeof v!=='string'||v.charAt(0)!=='[')return v;return v.length<=2?t:(v.slice(0,-1)+','+t.slice(1));};
+  Storage.prototype.removeItem=function(k){if(LF_TRIM_KEYS[k]&&this===window.localStorage)delete LF_TRIM[k];return _r.call(this,k);};
   const isQ=e=>!!(e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014));let _rec=0;
   // เต็ม → ลดช่วงเก็บใบงาน/ออร์เดอร์ทีละขั้น เขียนสำเนาสองก้อนนี้ใหม่ให้เล็กลง แล้วลองบันทึกค่าเดิมซ้ำ
   const shrinkRetry=(st,k,v)=>{for(const d of LF_TRIM_STEPS){if(d>=LF_TRIM_DAYS)continue;LF_TRIM_DAYS=d;
-      for(const sk in LF_SLIM_KEYS){if(sk===k)continue;const cur=st.getItem(sk);if(cur&&cur.length>2){try{st.setItem(sk,cur);}catch(_){}}}
+      for(const sk in LF_TRIM_KEYS){if(sk===k)continue;const cur=st.getItem(sk);if(cur&&cur.length>2){try{st.setItem(sk,cur);}catch(_){}}}
       try{_o.call(st,'lf_trim_days',String(d));}catch(_){}
       try{st.setItem(k,v);return true;}catch(e){if(!isQ(e))throw e;}}
     return false;};
-  Storage.prototype.setItem=function(k,v){const v0=v;let _t;if(LF_SLIM_KEYS[k]&&typeof v==='string'&&v.length>2000){if(this===window.localStorage){const z=lfSlimTrim(k,v);v=z.v;_t=z.t;}else v=lfSlimJSON(v);}try{const res=_o.call(this,k,v);if(_t!==undefined){if(_t)LF_TRIM[k]=_t;else delete LF_TRIM[k];}return res;}catch(e){if(isQ(e)&&!_rec&&this===window.localStorage){_rec=1;let ok=false;try{ok=shrinkRetry(this,k,v0);}catch(_){}finally{_rec=0;}if(ok)return;}if(isQ(e)&&!_rec){window.__lfQuotaFull=Date.now();try{window.dispatchEvent(new Event('lf-quota'));}catch(_){}}throw e;}};}catch(e){}})();
+  Storage.prototype.setItem=function(k,v){const v0=v;let _t;if(LF_TRIM_KEYS[k]&&typeof v==='string'&&v.length>2000){if(this===window.localStorage){const z=lfSlimTrim(k,v);v=z.v;_t=z.t;}else if(LF_SLIM_KEYS[k])v=lfSlimJSON(v);}try{const res=_o.call(this,k,v);if(_t!==undefined){if(_t)LF_TRIM[k]=_t;else delete LF_TRIM[k];}return res;}catch(e){if(isQ(e)&&!_rec&&this===window.localStorage){_rec=1;let ok=false;try{ok=shrinkRetry(this,k,v0);}catch(_){}finally{_rec=0;}if(ok)return;}if(isQ(e)&&!_rec){window.__lfQuotaFull=Date.now();try{window.dispatchEvent(new Event('lf-quota'));}catch(_){}}throw e;}};}catch(e){}})();
 // ===== Supabase backend (FleetTruck) =====
 // ===== v2 (multi-tenant + Supabase Auth) — ENV AUTO-SWITCH =====
 // default = PRODUCTION (lionflowapp.com). ใช้ staging เมื่อ hostname มี staging/localhost หรือใส่ ?env=staging
@@ -9589,7 +9592,7 @@ async function sbGetAll(){
     fetch(SB_REST+'/origins'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[]),
     fetch(SB_REST+'/tire_patches'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[]),
     fetch(SB_REST+'/tire_moves'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[]),
-    fetch(SB_REST+'/inspections'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[]),
+    sbGetPaged('/inspections'+q+'&select=id,data','id.asc').catch(()=>[]),
     fetch(SB_REST+'/office_staff'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[]),
     fetch(SB_REST+'/work_orders'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[]),
     fetch(SB_REST+'/part_moves'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[])
@@ -9859,6 +9862,7 @@ class Component extends DCLogic {
     try{localStorage.removeItem('transport_autosave');}catch(e){}   // 27a: ล้างสำเนาชุดที่สองของเก่า
     // 27a: เขียนสำเนาใบงาน/ออร์เดอร์ใหม่หนึ่งครั้งให้เป็นแบบบาง (ของเดิมเขียนก่อนมีตัวตัดช่องว่าง)
     try{['jobReg_v1','orderReg_v1'].forEach(k=>{const v=localStorage.getItem(k);if(v&&v.length>2000&&v.indexOf('""')>=0)localStorage.setItem(k,v);});}catch(e){}
+    try{const v=localStorage.getItem('inspectReg_v1');if(v&&v.length>2000)localStorage.setItem('inspectReg_v1',v);}catch(e){}
     // 26h: เครื่องที่ login ค้างไว้ auth มาจาก state เริ่มต้น (section:'dashboard') → เดิมข้ามการเช็ค ?go=quick
     if(this.state.auth){try{const _a=this.state.auth;const _s=(_a.sections&&_a.sections.length)?_a.sections:(ROLE_SECTIONS[_a.role]||[]);const _l=this._qdLanding(_s,_a.role);if(_l.section)this.setState(_l);}catch(e){}}
     if(!this.state.auth){try{const _a=JSON.parse(localStorage.getItem('fleet_auth_v1')||'null');if(_a&&_a.role){const _fss=((_a.sections&&_a.sections.length)?_a.sections:(ROLE_SECTIONS[_a.role]||['dashboard']));const _fs=_fss[0]||'dashboard';this.setState({auth:_a,section:_fs,...(_fs==='income'?{section:'efficiency',effView:'settle'}:{}),...this._qdLanding(_fss,_a.role)});}}catch(e){}}
@@ -12312,7 +12316,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   // plate → {ฟลีต:จำนวนเที่ยว} จากใบงาน 60 วันล่าสุด (แคชตาม jobs array เดิม ไม่วนทุก render)
   _qdRecentFleets(jobs,dFleet){const c=this._qdRecentCache;if(c&&c.jobs===jobs)return c.map;const map={};let cut='';try{cut=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date(Date.now()-60*86400000));}catch(e){}(jobs||[]).forEach(j=>{if(j.deleted||j._deleted||!j.truckPlate||!j.driverCode)return;if(cut&&String(j.date||'')<cut)return;const fl=dFleet[String(j.driverCode)];if(!fl)return;const m=map[j.truckPlate]||(map[j.truckPlate]={});m[fl]=(m[fl]||0)+1;});this._qdRecentCache={jobs,map};return map;}
   // 26h: สรุปการใช้ localStorage ของโดเมนนี้ (รวมเว็บอื่นบน github.io เดียวกัน) — โชว์ในแถบเตือน
-  _lsUsage(){try{let t=0;const r=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);const n=((localStorage.__lfRawGet?localStorage.__lfRawGet(k):localStorage.getItem(k))||'').length+String(k).length;t+=n;r.push([k,n]);}r.sort((a,b)=>b[1]-a[1]);return 'ใช้ไป '+t.toLocaleString()+' ตัวอักษร · ใหญ่สุด: '+r.slice(0,3).map(x=>x[0]+' '+Math.round(x[1]/1000).toLocaleString()+'k').join(', ');}catch(e){return '';}}
+  _lsUsage(){try{let t=0;const r=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);const n=((localStorage.__lfRawGet?localStorage.__lfRawGet(k):localStorage.getItem(k))||'').length+String(k).length;t+=n;r.push([k,n]);}r.sort((a,b)=>b[1]-a[1]);return 'ใช้ไป '+t.toLocaleString()+' ตัวอักษร · เก็บใบงาน '+LF_TRIM_DAYS+' วัน · ใหญ่สุด: '+r.slice(0,6).map(x=>x[0]+' '+Math.round(x[1]/1000).toLocaleString()+'k').join(', ');}catch(e){return '';}}
   _qdSmall(){try{return window.innerWidth<900;}catch(e){return false;}}
   _qdFleetNow(){const S=this.state;if(S.qdFleet!==undefined)return S.qdFleet;let v=null;try{v=localStorage.getItem('qdFleet_v1');}catch(e){}if(v!==null)return v;return this._fleetList().includes('ระยอง')?'ระยอง':'';}
   openQuickDispatch=()=>{this.dispatchingOrderId=null;this.dispatchingTripIds=null;this.setState({section:'jobs',jobView:'qlist',jobFormError:'',...(this._qdSmall()?{sidebarOpen:false}:{})});this.scrollMain();};
