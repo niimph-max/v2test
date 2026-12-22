@@ -14,8 +14,8 @@
 <title>LionFlow — ระบบงานขนส่งสินค้า </title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="lionflow-appicon.png" type="image/png">
-<link rel="apple-touch-icon" href="lionflow-appicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="lionflow-appicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="theme-color" content="#16263a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LionFlow">
@@ -93,7 +93,7 @@
       <button onClick="{{ onDoLogin }}" style="width:100%;margin-top:8px;padding:12px;background:#2f6fb0;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;">เข้าสู่ระบบ</button>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-22f · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-22g · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -398,7 +398,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-22f</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-22g</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -11786,7 +11786,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   persistOffice(office,changedCode,done){this.collPersist(office,'officeReg_v1',changedCode,'code','officePending','office_staff',done);}
   _lionInner(o){var L='M50 50 C 43 33 45 13 55 5 C 60 17 58 34 50 50 Z',Sp='M50 50 C 45 39 46 26 52 19 C 57 27 55 39 50 50 Z',p='';for(var i=0;i<12;i++){p+='<path d="'+(i%2?Sp:L)+'" fill="'+o.mane+'" transform="rotate('+(i*30)+' 50 50)"/>';}return p+'<path d="M38 33 C 34 24 37 20 43 21 C 44 27 43 31 41 34 Z" fill="'+o.face+'"/><path d="M62 33 C 66 24 63 20 57 21 C 56 27 57 31 59 34 Z" fill="'+o.face+'"/><circle cx="50" cy="50" r="21" fill="'+o.ring+'"/><circle cx="50" cy="50" r="18.5" fill="'+o.face+'"/><path d="M39.5 43.2 Q44 40 48 43 M60.5 43.2 Q56 40 52 43" stroke="'+o.eye+'" stroke-width="1.5" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="47" rx="2.3" ry="3" fill="'+o.eye+'"/><ellipse cx="56" cy="47" rx="2.3" ry="3" fill="'+o.eye+'"/><path d="M50 56.5 l-3.8 -3.6 h7.6 Z" fill="'+o.nose+'"/><path d="M50 56.5 v3.4 M50 59.9 Q46 62.6 43.2 60.2 M50 59.9 Q54 62.6 56.8 60.2" stroke="'+o.eye+'" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';}
   _brandSVG(bg){return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>"+(bg?"<rect width='100' height='100' rx='20' fill='"+bg+"'/>":"")+this._lionInner({mane:'#E8A33D',face:'#ffffff',ring:'#16263a',eye:'#16263a',nose:'#16263a'})+"</svg>";}
-  _setFavicon(){try{var href='data:image/svg+xml,'+encodeURIComponent(this._brandSVG('#16263a'));['icon','apple-touch-icon'].forEach(function(rel){var l=document.querySelector("link[rel='"+rel+"']");if(!l){l=document.createElement('link');l.setAttribute('rel',rel);document.head.appendChild(l);}l.setAttribute('href',href);l.setAttribute('type','image/svg+xml');});}catch(e){}}
+  _setFavicon(){try{var href='data:image/svg+xml,'+encodeURIComponent(this._brandSVG('#16263a'));['icon'].forEach(function(rel){var l=document.querySelector("link[rel='"+rel+"']");if(!l){l=document.createElement('link');l.setAttribute('rel',rel);document.head.appendChild(l);}l.setAttribute('href',href);l.setAttribute('type','image/svg+xml');});}catch(e){}}
   persistOfficeDepts(list){try{localStorage.setItem('officeDepts_v1',JSON.stringify(list));}catch(e){}}
   persistCompany(c){const co={...(c||{}),_cid:COMPANY_ID};try{localStorage.setItem('companyProfile_v1',JSON.stringify(co));}catch(e){}sbSaveCompany(co);}
   _recipientEmails(){return (((this.state.company||{}).recipients)||[]).map(r=>String((r&&r.email)||'').trim()).filter(e=>/.+@.+\..+/.test(e));}
