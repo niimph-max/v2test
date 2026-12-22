@@ -93,7 +93,7 @@
       <button onClick="{{ onDoLogin }}" style="width:100%;margin-top:8px;padding:12px;background:#2f6fb0;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;">เข้าสู่ระบบ</button>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-22j · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-22k · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -398,7 +398,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-22j</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-22k</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -9359,6 +9359,7 @@ function sbBreakerAllowProbe(){const n=Date.now();if(n-SB_PROBE_AT<20000)return 
 function sbBreakerProbeReady(){return Date.now()-SB_PROBE_AT>=20000;}   // อ่านเหน่งๆ ไม่กินโควตา probe (เจ้าของโควตาคือชั้น fetch เท่านั้น)
 function sbBreakerMinsLeft(){return Math.max(1,Math.ceil((SB_BREAK_UNTIL-Date.now())/60000));}
 try{window.LF=window.LF||{};window.LF.resumeCloud=function(){sbBreakerReset();return 'cloud resumed';};
+window.LF.syncInfo=function(){try{return SB_SNAP?{fullAgoSec:Math.round((Date.now()-SB_SNAP.fullAt)/1000),since:new Date(SB_SNAP.since).toISOString(),lastDeltaRows:SB_SNAP.lastDelta,rows:Object.fromEntries(Object.entries(SB_SNAP.t).map(([k,m])=>[k,m.size]))}:'no snapshot (next sync = full)';}catch(e){return String(e);}};window.LF.fullSyncNext=function(){SB_SNAP=null;return 'next sync = full';};
   // ดู/ล้าง record ที่ระบบกักไว้เพราะ cloud ปฏิเสฒซ้ำๆ (v.2026-08-28c)
   window.LF.showParked=function(){try{return JSON.parse(localStorage.getItem('lf_poison_v1')||'{}');}catch(e){return {};}};
   window.LF.clearParked=function(){try{localStorage.removeItem('lf_poison_v1');}catch(e){}sbBreakerReset();return 'parked cleared';};
@@ -9584,24 +9585,61 @@ const SB_DRV_FIELDS=['pickupTime','pickupLat','pickupLng','arrivalTime','arrival
 // ★ v.2026-09-27a: Data API ตัดที่ Max rows = 1000 แถว/ครั้ง — ใบงาน 474 (ก.ย. 69) โต ~160/เดือน จะชนเพดานราว ม.ค.
 //   เดิมดึงครั้งเดียว → แถวเกิน 1000 หายจากเครื่องใหม่ (เครื่องเก่ารอดเพราะสำเนาในเครื่องเติมให้) · ตอบ error (เช่น 401) ต้อง throw ไม่ใช่ []
 async function sbGetPaged(path,order){const pg=async(off)=>{const r=await fetch(SB_REST+path+'&order='+order+'&limit=1000&offset='+off,{headers:SB_HEADERS});if(!r.ok)throw new Error('HTTP '+r.status+' '+path.split('?')[0]);const a=await r.json();if(!Array.isArray(a))throw new Error('bad page '+path.split('?')[0]);return a;};const out=[];let off=0;for(let i=0;i<100;i++){const two=await Promise.all([pg(off),pg(off+1000)]);out.push(...two[0]);if(two[0].length<1000)break;out.push(...two[1]);if(two[1].length<1000)break;off+=2000;}return out;}
-async function sbGetAll(){
-  const q='?company_id=eq.'+encodeURIComponent(COMPANY_ID);
+// ★ v.2026-12-22k: ดึงเฉพาะรายการที่เปลี่ยน (delta) — วัดบน prod 22 ธ.ค. 2569: ดึงครบทุกตาราง ~9.8 MB / ~107 วิ ทุกรอบ (jobs 1,702 แถว 7.3 MB)
+//   หลักการ: ไม่แตะตรรกะ merge เดิมเลย — เก็บ "สำเนาชุดเต็มจาก cloud" ของ 5 ตารางใหญ่ไว้ในหน่วยความจำ (SB_SNAP)
+//   รอบ delta ดึงเฉพาะแถวที่ updated_at ใหม่กว่ารอบก่อน (ย้อนเผื่อ 5 นาที) มาแปะทับสำเนา แล้วส่ง "ชุดเต็ม" ให้ merge เหมือนเดิมทุกประการ
+//   ต้องมี trigger lf_touch_updated_at บน 5 ตารางนี้ (sql/supabase_touch_updated_at.sql) ไม่งั้นการเขียนบางทางไม่ขยับ updated_at แล้วเครื่องอื่นจะเห็นช้าถึงรอบเต็ม
+//   รอบเต็ม: ตอนเปิดแอป/ล็อกอิน/สั่งดึงเอง และทุก 15 นาที (เก็บตกแถวที่ถูกลบถาวรบน cloud ซึ่ง delta มองไม่เห็น)
+//   ตารางเล็ก (ลูกค้า ต้นทาง ยาง ออฟฟิศ ใบสั่งซ่อม อะไหล่ รวม ~300 KB) ดึงเต็มทุกรอบเหมือนเดิม
+let SB_SNAP=null;
+const SB_DELTA_FULL_MS=15*60000,SB_DELTA_OVERLAP_MS=5*60000;
+const SB_DELTA_TABLES=[['drivers','code','code,data,updated_at'],['trucks','plate','plate,data,updated_at'],['jobs','id','id,data,progress,deleted,updated_at'],['orders','id','id,data,deleted,updated_at'],['inspections','id','id,data,updated_at']];
+function sbSnapMaxAt(rows,cur){let m=cur||0;for(const r of rows){const t=r&&r.updated_at?Date.parse(r.updated_at):NaN;if(t>m)m=t;}return m;}
+async function sbGetAll(opt){
+  const co=COMPANY_ID;
+  const q='?company_id=eq.'+encodeURIComponent(co);
   const A=x=>Array.isArray(x)?x:[];
-  const [dr,tr,jb,cu,od,og,tp,tm,ins,ost,wo,pm]=await Promise.all([
-    fetch(SB_REST+'/drivers'+q+'&select=code,data',{headers:SB_HEADERS}).then(r=>r.json()),
-    fetch(SB_REST+'/trucks'+q+'&select=plate,data',{headers:SB_HEADERS}).then(r=>r.json()),
-    sbGetPaged('/jobs'+q+'&select=id,data,progress,deleted','id.asc'),
+  const small=()=>Promise.all([
     fetch(SB_REST+'/customers'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[]),
-    sbGetPaged('/orders'+q+'&select=id,data,deleted','id.asc').catch(()=>[]),
     fetch(SB_REST+'/origins'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[]),
     fetch(SB_REST+'/tire_patches'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[]),
     fetch(SB_REST+'/tire_moves'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[]),
-    sbGetPaged('/inspections'+q+'&select=id,data','id.asc').catch(()=>[]),
     fetch(SB_REST+'/office_staff'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[]),
     fetch(SB_REST+'/work_orders'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[]),
     fetch(SB_REST+'/part_moves'+q+'&select=id,data',{headers:SB_HEADERS}).then(r=>r.json()).catch(()=>[])
   ]);
+  const useDelta=!!(opt&&opt.delta)&&!!SB_SNAP&&SB_SNAP.co===co&&SB_SNAP.since>0&&(Date.now()-SB_SNAP.fullAt<SB_DELTA_FULL_MS);
+  let big,sm,mode;
+  if(useDelta){
+    const snap=SB_SNAP;const sinceIso=new Date(snap.since-SB_DELTA_OVERLAP_MS).toISOString();
+    let parts;
+    try{[parts,sm]=await Promise.all([Promise.all(SB_DELTA_TABLES.map(([t,k,sel])=>sbGetPaged('/'+t+q+'&select='+sel+'&updated_at=gt.'+encodeURIComponent(sinceIso),k+'.asc'))),small()]);}
+    catch(e){if(/HTTP 4/.test(String(e&&e.message)))SB_SNAP=null;throw e;}   // ตัวกรองใช้ไม่ได้/สิทธิ์เปลี่ยน → รอบหน้ากลับไปดึงเต็ม
+    if(SB_SNAP!==snap||COMPANY_ID!==co)throw new Error('snapshot changed');
+    let mx=snap.since,n=0;
+    SB_DELTA_TABLES.forEach(([t,k],i)=>{const m=snap.t[t];for(const r of parts[i]){m.set(String(r[k]),r);n++;}mx=sbSnapMaxAt(parts[i],mx);});
+    snap.since=mx;snap.lastDelta=n;
+    big=SB_DELTA_TABLES.map(([t])=>[...snap.t[t].values()]);mode='delta';
+  }else{
+    let bad=false;
+    const soft=(p)=>p.catch(()=>{bad=true;return [];});   // orders/inspections: พลาดแล้วได้ [] เหมือนเดิม แต่ห้ามเอาไปตั้งเป็นสำเนาชุดเต็ม
+    [big,sm]=await Promise.all([Promise.all([
+      sbGetPaged('/drivers'+q+'&select=code,data,updated_at','code.asc'),
+      sbGetPaged('/trucks'+q+'&select=plate,data,updated_at','plate.asc'),
+      sbGetPaged('/jobs'+q+'&select=id,data,progress,deleted,updated_at','id.asc'),
+      soft(sbGetPaged('/orders'+q+'&select=id,data,deleted,updated_at','id.asc')),
+      soft(sbGetPaged('/inspections'+q+'&select=id,data,updated_at','id.asc'))
+    ]),small()]);
+    mode='full';
+    if(!bad&&COMPANY_ID===co){
+      const t={};let mx=0;
+      SB_DELTA_TABLES.forEach(([tb,k],i)=>{const m=new Map();for(const r of big[i])m.set(String(r[k]),r);t[tb]=m;mx=sbSnapMaxAt(big[i],mx);});
+      SB_SNAP={co:co,fullAt:Date.now(),since:mx,t:t,lastDelta:0};
+    }else SB_SNAP=null;
+  }
+  const [dr,tr,jb,od,ins]=big;const [cu,og,tp,tm,ost,wo,pm]=sm;
   return {
+    _mode:mode,
     drivers:A(dr).map(r=>({...(r.data||{}),code:r.code})),
     trucks:A(tr).map(r=>({...(r.data||{}),plate:r.plate})),
     jobs:A(jb).filter(r=>!r.deleted).map(r=>({...(r.data||{}),...(r.progress||{}),id:r.id})),
@@ -9630,7 +9668,7 @@ function sbUpsertTrucks(list){return sbUpsert('trucks','company_id,plate',list.m
 function sbUpsertJobs(list){return sbUpsert('jobs','company_id,id',list.map(j=>{const data={...j};SB_DRV_FIELDS.forEach(f=>delete data[f]);return {company_id:COMPANY_ID,id:String(j.id),data};}));}
 // เขียนสถานะ พขร. (progress) — ใช้ได้ทั้งกรณีมือถือ พขร. และกรณีหัวหน้างานกดสถานะเอง ให้อยู่ถาวร ไม่ถูก sync ลบ
 async function sbWriteProgress(id,prog){try{const _u=SB_REST+'/jobs?company_id=eq.'+encodeURIComponent(COMPANY_ID)+'&id=eq.'+encodeURIComponent(String(id));let _cur={};try{const _r=await fetch(_u+'&select=progress',{headers:SB_HEADERS});const _rows=await _r.json();if(Array.isArray(_rows)&&_rows[0]&&_rows[0].progress&&typeof _rows[0].progress==='object')_cur=_rows[0].progress;}catch(e){}const _merged={..._cur,...prog};return fetch(_u,{method:'PATCH',headers:{...SB_HEADERS,'Prefer':'return=minimal'},body:JSON.stringify({progress:_merged})}).catch(function(){});}catch(e){}}
-async function sbDeleteRows(table,col,keys){for(const k of keys){await fetch(SB_REST+'/'+table+'?company_id=eq.'+encodeURIComponent(COMPANY_ID)+'&'+col+'=eq.'+encodeURIComponent(String(k)),{method:'DELETE',headers:SB_HEADERS}).catch(()=>{});}}
+async function sbDeleteRows(table,col,keys){try{if(SB_SNAP&&SB_SNAP.t[table])keys.forEach(k=>SB_SNAP.t[table].delete(String(k)));}catch(e){}for(const k of keys){await fetch(SB_REST+'/'+table+'?company_id=eq.'+encodeURIComponent(COMPANY_ID)+'&'+col+'=eq.'+encodeURIComponent(String(k)),{method:'DELETE',headers:SB_HEADERS}).catch(()=>{});}}
 async function sbSoftDeleteJobs(keys){const now=Date.now();for(const k of keys){try{const u=SB_REST+'/jobs?company_id=eq.'+encodeURIComponent(COMPANY_ID)+'&id=eq.'+encodeURIComponent(String(k));let data={};try{const r=await fetch(u+'&select=data',{headers:SB_HEADERS});const rows=await r.json();if(Array.isArray(rows)&&rows[0]&&rows[0].data&&typeof rows[0].data==='object')data=rows[0].data;}catch(e){}data._deletedAt=now;await fetch(u,{method:'PATCH',headers:{...SB_HEADERS,'Prefer':'return=minimal'},body:JSON.stringify({deleted:true,data})}).catch(()=>{});}catch(e){}}}
 // ยกเลิกธงลบบน cloud (คืนชีพงาน) — เรียกทุกครั้งที่บันทึก/แก้ใบงานที่ยังใช้อยู่ กันงานที่เคยติดธงลบค้างถูก poll ลบทิ้งต่อหน้า
 async function sbUndeleteJobs(keys){for(const k of keys){await fetch(SB_REST+'/jobs?company_id=eq.'+encodeURIComponent(COMPANY_ID)+'&id=eq.'+encodeURIComponent(String(k)),{method:'PATCH',headers:{...SB_HEADERS,'Prefer':'return=minimal'},body:JSON.stringify({deleted:false})}).catch(()=>{});}}
@@ -10046,13 +10084,13 @@ class Component extends DCLogic {
     if(!COMPANY_ID)return;   // v2.1: ยังไม่รู้บริษัท (โปรไฟล์โหลดไม่สำเร็จ) → ห้ามยิง query แบบไม่มี filter
     // ถ้าเพิ่ง push ไปไม่ถึง 10 วินาที อย่า sync ทับ
     if(this._lastPushAt && Date.now()-this._lastPushAt < 10000){
-      setTimeout(()=>this.syncFromSheets(), 10000-(Date.now()-this._lastPushAt));
+      setTimeout(()=>this.syncFromSheets(fromTimer), 10000-(Date.now()-this._lastPushAt));
       return;
     }
     this._lastFullSyncAt=Date.now();this._fsBusyAt=Date.now();
     const _fsDone=()=>{const _n=Date.now();this._fsDur=_n-(this._fsBusyAt||_n);this._fsBusyAt=0;this._fsEndAt=_n;if(this._fsAgain){this._fsAgain=false;setTimeout(()=>this.syncFromSheets(),500);}};
     this.setState({syncStatus:'loading'});
-    sbGetAll()
+    sbGetAll({delta:!!fromTimer})
       .then(data=>{
         if(data.error)throw new Error(data.error);
         const hasDrivers=data.drivers&&Array.isArray(data.drivers)&&data.drivers.length>0;
