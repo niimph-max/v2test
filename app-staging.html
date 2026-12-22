@@ -93,7 +93,7 @@
       <button onClick="{{ onDoLogin }}" style="width:100%;margin-top:8px;padding:12px;background:#2f6fb0;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;">เข้าสู่ระบบ</button>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-22h · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-22i · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -398,7 +398,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-22h</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-22i</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -418,6 +418,10 @@
   <main style="flex:1;min-width:0;height:100vh;overflow:auto;position:relative;">
     <button onClick="{{ onToggleSidebar }}" style="{{ toggleBtnStyle }}">{{ toggleIcon }}</button>
     <!-- ★ v.2026-09-26c: แถบเตือนพื้นที่ในเครื่องเต็ม / รูปใหญ่เกิน -->
+    <!-- ★ v.2026-12-22i: แจ้งระหว่างที่ข้อมูลจาก cloud ยังเข้าไม่ครบ (เครื่องเก็บใบงานเองแค่ช่วงวันล่าสุด) -->
+    <sc-if value="{{ cloudWaitShow }}" hint-placeholder-val="{{ false }}">
+      <div style="margin:12px 14px 0 60px;background:#eff8ff;border:1px solid #b2ddff;border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:700;color:#175cd3;line-height:1.6;">{{ cloudWaitText }}</div>
+    </sc-if>
     <sc-if value="{{ lsBannerShow }}" hint-placeholder-val="{{ false }}">
       <div style="margin:12px 14px 0 60px;background:#fffaeb;border:1px solid #fedf89;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
         <div style="flex:1;min-width:220px;font-size:13.5px;color:#93370d;line-height:1.6;">
@@ -9579,7 +9583,7 @@ async function sbCreateJobToken(jobId,days){
 const SB_DRV_FIELDS=['pickupTime','pickupLat','pickupLng','arrivalTime','arrivalLat','arrivalLng','completionTime','completionLat','completionLng','documentTime'];
 // ★ v.2026-09-27a: Data API ตัดที่ Max rows = 1000 แถว/ครั้ง — ใบงาน 474 (ก.ย. 69) โต ~160/เดือน จะชนเพดานราว ม.ค.
 //   เดิมดึงครั้งเดียว → แถวเกิน 1000 หายจากเครื่องใหม่ (เครื่องเก่ารอดเพราะสำเนาในเครื่องเติมให้) · ตอบ error (เช่น 401) ต้อง throw ไม่ใช่ []
-async function sbGetPaged(path,order){const out=[];let off=0;for(let i=0;i<200;i++){const r=await fetch(SB_REST+path+'&order='+order+'&limit=1000&offset='+off,{headers:SB_HEADERS});if(!r.ok)throw new Error('HTTP '+r.status+' '+path.split('?')[0]);const a=await r.json();if(!Array.isArray(a))throw new Error('bad page '+path.split('?')[0]);out.push(...a);if(a.length<1000)break;off+=1000;}return out;}
+async function sbGetPaged(path,order){const pg=async(off)=>{const r=await fetch(SB_REST+path+'&order='+order+'&limit=1000&offset='+off,{headers:SB_HEADERS});if(!r.ok)throw new Error('HTTP '+r.status+' '+path.split('?')[0]);const a=await r.json();if(!Array.isArray(a))throw new Error('bad page '+path.split('?')[0]);return a;};const out=[];let off=0;for(let i=0;i<100;i++){const two=await Promise.all([pg(off),pg(off+1000)]);out.push(...two[0]);if(two[0].length<1000)break;out.push(...two[1]);if(two[1].length<1000)break;off+=2000;}return out;}
 async function sbGetAll(){
   const q='?company_id=eq.'+encodeURIComponent(COMPANY_ID);
   const A=x=>Array.isArray(x)?x:[];
@@ -10189,6 +10193,7 @@ class Component extends DCLogic {
           this.setState({syncStatus:'ok'});
         }
         this._fullSyncedOnce=true;
+        if(!this.state.cloudReady)this.setState({cloudReady:true});   // 22i: ปิดแถบ "กำลังโหลดข้อมูลจาก cloud"
         setTimeout(()=>{try{this._reconcileOrphanOrders();}catch(e){}},450);
       })
       .catch(()=>this.setState({syncStatus:'error'}));
@@ -11104,7 +11109,7 @@ class Component extends DCLogic {
   _wipeCompanyCache(){const keys=['truckReg_v1','driverReg_v2','officeReg_v1','jobReg_v1','orderReg_v1','customerReg_v1','originReg_v1','customerPending','customerTombstones','originPending','tirePatch_v1','tireMove_v1','inspectReg_v1','truckPendingPlates','driverPendingCodes','jobPendingIds','orderPendingIds','tirePatchPending','tireMovePending','inspectPending','officePending','woPending','truckTombstones','driverTombstones','tirePatchTomb','tireMoveTomb','inspectTomb','officeTomb','woTomb','deletedTruckPlates','deletedDriverCodes','companyProfile_v1','fleet_baseline','fleet_users_v1','lf_wo_v1','transport_autosave','fixedOverrides_v1'];keys.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});}
   doLogin=async()=>{if(this._loginBusy)return;const lu=String(this.state.loginUser||'').trim();const pw=String(this.state.loginPin||'').trim();const code=LF_LOGIN_CODE;if(!code){this.setState({companyUnlocked:false,loginError:'กรุณากรอกรหัสบริษัทก่อน'});return;}if(!lu){this.setState({loginError:'กรุณากรอกชื่อผู้ใช้'});return;}if(!pw){this.setState({loginError:'กรุณากรอกรหัสผ่าน'});return;}try{sbBreakerReset();}catch(e){}   // v.2026-08-28b: คนกดเข้าระบบเอง = ปลดเบรกเกอร์ค้างทันที (เคส Nantana ต้อง Ctrl+Shift+R)
     this.setState({loginError:'⏳ กำลังเข้าสู่ระบบ…'});this._loginBusy=true;const email=lu.toLowerCase().replace(/\s+/g,'')+'@'+code+'.lionflow';try{await sbSignIn(email,pw);const p=await (async()=>{let _e=null;for(let i=0;i<3;i++){try{return await sbLoadProfile();}catch(er){_e=er;if(i<2)await new Promise(r=>setTimeout(r,700*(i+1)));}}throw _e;})();const auth={u:p.username||lu,name:p.display_name||p.username||lu,role:p.is_admin?'admin':'custom',sections:(p.sections&&p.sections.length)?p.sections:null,company_id:p.company_id};let _coNm=code.toUpperCase();try{const cr=await fetch(SB_REST+'/companies?select=name&id=eq.'+encodeURIComponent(p.company_id),{headers:SB_HEADERS});const ca=await cr.json();if(Array.isArray(ca)&&ca[0]&&ca[0].name)_coNm=ca[0].name;}catch(e){}try{localStorage.setItem('lf_co_name_'+code,_coNm);}catch(e){}const _prevCo=(()=>{try{return localStorage.getItem('lf_active_company')||'';}catch(e){return '';}})();const _switch=_prevCo!==p.company_id;if(_switch){this._wipeCompanyCache();}try{localStorage.setItem('lf_active_company',p.company_id);}catch(e){}try{localStorage.setItem('fleet_auth_v1',JSON.stringify(auth));}catch(e){}this.setState(s=>Object.assign({auth:auth,loginPin:'',loginError:'',company:{...(s.company||{}),name:_coNm,code:code}},_switch?{trucks:[],drivers:[],office:[],jobs:[],orders:[],customers:[],origins:[],tirePatches:[],tireMoves:[],inspections:[],workOrders:undefined,appUsers:[]}:{},this._qdLanding((auth.sections&&auth.sections.length)?auth.sections:(ROLE_SECTIONS[auth.role]||[]),auth.role)));try{this.loadCloudMeta&&this.loadCloudMeta();}catch(e){}try{this.syncFromSheets&&this.syncFromSheets();}catch(e){}}catch(err){const m=String((err&&err.message)||'');const _pwBad=/invalid[ _]?(login|grant|credential)|credential|grant|email|password/i.test(m);const _rate=/rate|429|too many/i.test(m);const _to=/timeout|network|abort|failed to fetch/i.test(m);const _profile=/no_profile_row|โปรไฟล์|profile/i.test(m);if(_pwBad)sbSetSession(null);this.setState({loginError:_pwBad?'ชื่อผู้ใช้ / รหัสผ่าน / รหัสบริษัท ไม่ถูกต้อง':_to?'ต่อเซิร์ฟเวอร์ไม่สำเร็จ (เน็ตช้า/หลุด) — เช็กอินเทอร์เน็ตแล้วกดเข้าสู่ระบบอีกครั้ง (รหัสของคุณไม่ได้ผิด)':_rate?'ระบบจำกัดการเข้าชั่วคราว (กดเข้าระบบถี่เกินไป) — รอ 1-2 นาที แล้วลองอีกครั้ง รหัสของคุณไม่ได้ผิด':_profile?'รหัสผ่านถูกต้อง แต่ไม่มีข้อมูลผู้ใช้นี้ในระบบ (profiles) — แจ้งแอดมินให้สร้างบัญชีใหม่':('เข้าสู่ระบบไม่ได้: '+m)});}finally{this._loginBusy=false;}};
-  doLogout=()=>{if(!window.confirm('ออกจากระบบ?'))return;try{sbSignOut();}catch(e){}try{localStorage.removeItem('fleet_auth_v1');}catch(e){}this.setState({auth:null,loginUser:'',loginPin:'',loginError:'',payroll:[],prLoaded:false,prEdit:'',prErr:''});};
+  doLogout=()=>{if(!window.confirm('ออกจากระบบ?'))return;try{sbSignOut();}catch(e){}try{localStorage.removeItem('fleet_auth_v1');}catch(e){}this.setState({auth:null,cloudReady:false,loginUser:'',loginPin:'',loginError:'',payroll:[],prLoaded:false,prEdit:'',prErr:''});};
   dismissSessionDead=async()=>{
     // ลองต่ออายุเงียบๆ ก่อน — ถ้าได้ก็ปิดแบนเนอร์แล้วดันข้อมูลค้างขึ้น
     try{const s=await sbRefreshSession();if(s&&s.access_token){this.setState({sessionDead:false});this._lastPushAt=0;try{this.flushPending();}catch(e){}setTimeout(()=>this.syncFromSheets(),300);return;}}catch(e){}
@@ -16608,6 +16613,8 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
       onGoQuickDispatch:()=>this.openQuickDispatch(),
       dashWrapStyle:this._qdSmall()?'padding:60px 12px 40px;':'padding:26px 30px 60px;max-width:1180px;',
       ...this._lsBannerVals(S),
+      cloudWaitShow:!!S.auth&&!S.cloudReady,
+      cloudWaitText:(S.syncStatus==='error'?'⚠️ โหลดข้อมูลจาก cloud ยังไม่สำเร็จ — ตัวเลขรายได้และรายงานอาจไม่ครบ ระบบกำลังลองใหม่อัตโนมัติ':'⏳ กำลังโหลดข้อมูลจาก cloud — ตัวเลขรายได้และรายงานยังไม่ครบ กรุณารอจนแถบนี้หายไปก่อนพิมพ์หรือส่งออก'),
       navJobsStyle:'width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;margin-bottom:2px;border:none;border-radius:8px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;'+(isJobs?'background:rgba(47,111,176,.22);color:#fff;':'background:transparent;color:#cdd7e1;'),
       navJobsBadge:'font-size:12px;font-weight:700;padding:1px 8px;border-radius:11px;'+(isJobs?'background:rgba(255,255,255,.18);color:#fff;':'background:rgba(255,255,255,.07);color:#9fb2c4;'),
       navTrucksStyle:'width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;margin-bottom:2px;border:none;border-radius:8px;font-size:13px;font-weight:600;text-align:left;cursor:pointer;'+(isTrucks?'background:rgba(47,111,176,.22);color:#fff;':'background:transparent;color:#cdd7e1;'),
