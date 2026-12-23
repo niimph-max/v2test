@@ -93,7 +93,7 @@
       <button onClick="{{ onDoLogin }}" style="width:100%;margin-top:8px;padding:12px;background:#2f6fb0;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;">เข้าสู่ระบบ</button>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-22l · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-23a · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -398,7 +398,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-22l</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-23a</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -9644,6 +9644,7 @@ async function sbGetAll(opt){
     trucks:A(tr).map(r=>({...(r.data||{}),plate:r.plate})),
     jobs:A(jb).filter(r=>!r.deleted).map(r=>({...(r.data||{}),...(r.progress||{}),id:r.id})),
     deletedJobIds:A(jb).filter(r=>r.deleted).map(r=>String(r.id)),
+    deletedJobAt:Object.fromEntries(A(jb).filter(r=>r.deleted).map(r=>[String(r.id),Number((r.data||{})._deletedAt||0)||0])),
     tirePatches:A(tp).map(r=>({...(r.data||{}),id:r.id})),
     tireMoves:A(tm).map(r=>({...(r.data||{}),id:r.id})),
     inspections:A(ins).map(r=>({...(r.data||{}),id:r.id})),
@@ -10205,7 +10206,11 @@ class Component extends DCLogic {
             return out;
           });
           const _rjF=this._recentJobs||{};const _rjFCut=Date.now()-300000;
-          Object.keys(localMap).forEach(id=>{const _keep=localMap[id]._editedAt!=null||pendingIds.has(id)||(_rjF[id]&&_rjF[id]>_rjFCut);if(!merged.find(j=>String(j.id)===id)){if(_keep){merged.push(localMap[id]);}else{try{const _d=JSON.parse(localStorage.getItem('lf_diag_jobdrop')||'[]');_d.push({id:String(id),jobNo:localMap[id].jobNo||'',via:'fullsync',at:new Date().toISOString()});localStorage.setItem('lf_diag_jobdrop',JSON.stringify(_d.slice(-50)));}catch(e){}console.warn('[LionFlow] fullSync dropped local job:',String(id),localMap[id].jobNo||'');}}});
+          // ★ v.2026-12-23a: ใบงานที่ถูกลบบน cloud ให้ลบตามใน sync นี้เลย — เดิมที่นี่เก็บทุกใบที่มี _editedAt ไว้ รอ pollJobProgress มาลบ
+          //   ซึ่งมาทุก 2 นาทีและดูเฉพาะใบงาน 7 วันล่าสุด → ใบเก่ากว่านั้นค้างในเครื่องอื่นตลอด (ยังถูกนับในรายงาน)
+          //   เกณฑ์เดียวกับ poll: ยังรอส่ง หรือแก้หลังเวลาที่ถูกลบ → เก็บไว้ · ไม่รู้เวลาที่ลบ → ทำแบบเดิม
+          const _delAt=data.deletedJobAt||{};
+          Object.keys(localMap).forEach(id=>{const _gone=_delAt[id]>0&&!pendingIds.has(id)&&Number(localMap[id]._editedAt||0)<=_delAt[id];const _keep=!_gone&&(localMap[id]._editedAt!=null||pendingIds.has(id)||(_rjF[id]&&_rjF[id]>_rjFCut));if(!merged.find(j=>String(j.id)===id)){if(_keep){merged.push(localMap[id]);}else{try{const _d=JSON.parse(localStorage.getItem('lf_diag_jobdrop')||'[]');_d.push({id:String(id),jobNo:localMap[id].jobNo||'',via:'fullsync',at:new Date().toISOString()});localStorage.setItem('lf_diag_jobdrop',JSON.stringify(_d.slice(-50)));}catch(e){}console.warn('[LionFlow] fullSync dropped local job:',String(id),localMap[id].jobNo||'');}}});
           try{localStorage.setItem('jobPendingIds',JSON.stringify([...pendingIds]));}catch(e){}
           this.setState({jobs:merged});
           try{localStorage.setItem('jobReg_v1',JSON.stringify(merged));}catch(e){}
