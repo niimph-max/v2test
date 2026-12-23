@@ -93,7 +93,7 @@
       <button onClick="{{ onDoLogin }}" style="width:100%;margin-top:8px;padding:12px;background:#2f6fb0;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;">เข้าสู่ระบบ</button>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-23a · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-23b · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -398,7 +398,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-23a</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-23b</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -1663,7 +1663,11 @@
         <sc-for list="{{ fuelBarList }}" as="f" hint-placeholder-count="5">
           <span style="white-space:nowrap;">{{ f.name }} <b style="color:#fff;font-weight:700;font-variant-numeric:tabular-nums;">{{ f.price }}</b></span>
         </sc-for>
-        <span style="color:#9db4cb;font-size:12px;white-space:nowrap;">บาท/ลิตร · กทม.</span>
+        <span style="color:#9db4cb;font-size:12px;white-space:nowrap;">บาท/ลิตร</span>
+        <sc-if value="{{ fuelBarNgv }}" hint-placeholder-val="{{ true }}">
+          <span style="white-space:nowrap;">NGV <b style="color:#fff;font-weight:700;font-variant-numeric:tabular-nums;">{{ fuelBarNgv }}</b> <span style="color:#9db4cb;font-size:12px;margin-left:6px;">บาท/กก.</span></span>
+        </sc-if>
+        <span style="color:#9db4cb;font-size:12px;white-space:nowrap;">· กทม.</span>
       </div>
       </sc-if>
       <div style="position:relative;overflow:hidden;background:linear-gradient(120deg,#E8A33D 0%,#E29A2E 55%,#D68A22 100%);border-radius:18px;padding:26px 28px;margin-bottom:24px;box-shadow:0 8px 24px rgba(184,120,20,.26);">
@@ -9877,7 +9881,7 @@ class Component extends DCLogic {
     try{old=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
     if(old&&Array.isArray(old.list)&&old.list.length){
       if(!this.state.fuelBar||this.state.fuelBar.at!==old.at)this.setState({fuelBar:old});
-      if(Date.now()-old.at<36e5)return;
+      if(Date.now()-old.at<36e5&&old.ngv!==undefined)return;   // cache ที่หน้าแรก landing เขียนไม่มี ngv → ดึงใหม่
     }
     if(this._fuelBarBusy)return;this._fuelBarBusy=true;
     const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
@@ -9888,7 +9892,9 @@ class Component extends DCLogic {
       const list=[['diesel','ดีเซล'],['diesel_b20','ดีเซล B20'],['premium_diesel','ดีเซลพรีเมียม'],['gasohol_95','แก๊สโซฮอล์ 95'],['gasohol_91','แก๊สโซฮอล์ 91'],['gasohol_e20','E20']]
         .map(k=>{const n=parseFloat((ptt[k[0]]||{}).price);return{name:k[1],price:n>5&&n<200?n.toFixed(2):''};}).filter(x=>x.price);
       if(!list.length||list[0].name!=='ดีเซล')throw new Error('no diesel price');
-      const fb={at:Date.now(),date:String(r.date||''),list};
+      // NGV หน่วยเป็นบาท/กก. → เก็บแยกจาก list (landing ใช้ cache ร่วมและติดป้ายบาท/ลิตรทั้ง list)
+      const _ng=parseFloat((ptt.ngv||{}).price);
+      const fb={at:Date.now(),date:String(r.date||''),list,ngv:_ng>5&&_ng<200?_ng.toFixed(2):''};
       this.setState({fuelBar:fb});
       try{localStorage.setItem(KEY,JSON.stringify(fb));}catch(e){}
     }catch(e){console.warn('[fuel bar]',e&&e.message);}
@@ -19292,7 +19298,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
         out.partAdjHas=out.partAdjRows.length>0;}
     }
     out.isDashboard=S.section==='dashboard'&&_can('dashboard');
-    {const _fb=S.fuelBar;out.fuelBarShow=!!(_fb&&Date.now()-_fb.at<864e5);out.fuelBarDate=_fb?_fb.date:'';out.fuelBarList=_fb?_fb.list:[];}
+    {const _fb=S.fuelBar;out.fuelBarShow=!!(_fb&&Date.now()-_fb.at<864e5);out.fuelBarDate=_fb?_fb.date:'';out.fuelBarList=_fb?_fb.list:[];out.fuelBarNgv=(_fb&&_fb.ngv)||'';}
     {const _gl=S.gpsLive||[],_now=Date.now();
       out.dashTrackRows=_gl.map(r=>{
         const ageMin=r.ts?Math.max(0,Math.round((_now-new Date(r.ts).getTime())/60000)):9999;
