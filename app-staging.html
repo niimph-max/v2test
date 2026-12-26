@@ -93,7 +93,7 @@
       <button onClick="{{ onDoLogin }}" style="width:100%;margin-top:8px;padding:12px;background:#2f6fb0;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;">เข้าสู่ระบบ</button>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-23b · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-26a · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -398,7 +398,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-23b</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-26a</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -13907,7 +13907,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   // ทำให้ 1 บรรทัด AP ผูกกับ 1 บรรทัด AR ที่เลขบิลเดียวกัน — มีปัญหาไล่ย้อนได้ทั้งขาเก็บและขาจ่าย
   _ecSubLines(j){
     const gross=Math.round((this._ecSubCalc(j).gross||0)*100)/100;
-    const ls=this._blLines(j)||[];
+    const ls=this._blLines(j,true)||[];
     if(ls.length<2){const a=ls[0]||{};
       return [{bill:String(a.bill||j.deliveryNo||j.jobNo||'').trim(),origin:a.origin||j.origin||'',
         dest:a.dest||this._blDest(j)||'',w:parseFloat(a.w)||0,amt:gross}];}
@@ -15731,7 +15731,8 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     return lfDedupProv(String((s&&s.destination)||j.destination||'').trim(),p);
   }
   // เที่ยวที่ผูกหลายบิล → แยกเป็นบรรทัดละ 1 บิล (น้ำหนัก/เงิน ตามบิล)
-  _blLines(j){
+  // legacy=true → ยอดแบบเดิม (โยนเศษสตางค์ไปบิลหนักสุด) ใช้เป็นสัดส่วนแบ่ง AP เท่านั้น ให้ยอด AP ที่ส่งไปแล้วไม่ขยับ
+  _blLines(j,legacy){
     const wRaw=parseFloat(j.weight)||0,rev=parseFloat(j.revenue)||0;
     const w=this._billWeight(j);            // ไม่ต่ำกว่าขั้นต่ำตามข้อตกลงลูกค้า
     // ราคา/หน่วยที่พิมพ์ = เรทรวมต่อตัน (ฐาน + บวกน้ำหนัก + บวกอื่นๆ) ตรงกับที่หน้าต่างใบงานเรียก "เรทรวม"
@@ -15758,7 +15759,14 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     // (ยอดรวมใบจะเท่ากับ น้ำหนักขั้นต่ำ x เรท ซึ่งคือยอดที่ตกลงกับลูกค้าอยู่แล้ว)
     if(_at&&lines.length){lines[0].rev=Math.round((lines[0].rev+_at)*100)/100;lines[0].note=_atNote;}
     const diff=_even?0:Math.round((rev-lines.reduce((a,l)=>a+l.rev,0))*100)/100;
-    if(diff){let k=0;lines.forEach((l,i)=>{if(l.w>lines[k].w)k=i;});lines[k].rev=Math.round((lines[k].rev+diff)*100)/100;}
+    if(diff){let k=0;lines.forEach((l,i)=>{if(l.w>lines[k].w)k=i;});
+      // ★ v.2026-12-26a: ต่างแค่เศษปัดสตางค์ → ไม่โยนไปบิลไหน ทุกบิล = น้ำหนัก x เรท ปัด 2 ตำแหน่งตรงๆ
+      //   (เดิม 21.578 x 419 = 9,041.182 แต่ขึ้น 9,041.19 เพราะรับเศษของทั้งเที่ยว)
+      //   ยกเว้นบิลที่ออกใบแจ้งหนี้ไปก่อนเวอร์ชันนี้ (ไม่มีตรา r2) คงยอดเดิม พิมพ์ซ้ำต้องได้เท่าเดิม
+      const _tiny=_effTon>0&&Math.abs(diff)<=0.005*(lines.length+1)+1e-9;
+      const _bm=(j.billLines&&typeof j.billLines==='object')?(j.billLines[lines[k].bill]||{}):{};
+      const _oldInv=!!this._blLineInv(j,lines[k])&&!_bm.r2;
+      if(legacy||!_tiny||_oldInv)lines[k].rev=Math.round((lines[k].rev+diff)*100)/100;}
     return lines;
   }
   blDestDraft=(id,k,v)=>this.setState(s=>{const m={...(s.billDestDraft||{})};const key=String(id);m[key]={...(m[key]||{}),[k]:v};return{billDestDraft:m};});
@@ -15792,7 +15800,8 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
         pd:String(S0.billGirPayDate||'').slice(0,10),gt:String(this._girPref('billGirTo','')||''),
         gp:String(this._girPref('billGirPeriod','')||''),
         gty:String(S0.billGirType||'')}:{};   // ประเภทรถของฟอร์มการ์เดียน (คนละช่องกับ billTruckType ของทาทา)
-      picked.forEach(k=>{if(k)m[k]={inv:inv||'',rec:rec||'',at:inv?now:'',..._snap};});
+      picked.forEach(k=>{if(!k)return;const _p=m[k]||{};const _r2=inv&&(!String(_p.inv||'').trim()||_p.r2);   // r2 = ออกใบด้วยวิธีปัดเศษรายบิล (v.2026-12-26a)
+        m[k]={inv:inv||'',rec:rec||'',at:inv?now:'',..._snap,...(_r2?{r2:1}:{})};});
       // ถ้าทุกบิลในเที่ยวลงเลขเดียวกันหมด เก็บค่าระดับเที่ยวไว้ด้วย ให้ส่วนอื่นของระบบอ่านได้เหมือนเดิม
       const vals=lines.map(l=>String((m[String(l.bill||'').trim()]||{}).inv||''));
       const allSame=vals.length>0&&vals.every(v=>v===vals[0]);
