@@ -93,7 +93,7 @@
       <button onClick="{{ onDoLogin }}" style="width:100%;margin-top:8px;padding:12px;background:#2f6fb0;color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;">เข้าสู่ระบบ</button>
       </sc-if>
       <div style="margin-top:14px;text-align:center;font-size:11px;color:#aab4c0;">ขับเคลื่อนโดย <span style="font-family:'Sora',sans-serif;font-weight:700;color:#16263a;">Lion<span style="color:#E8A33D;">Flow</span></span> · lionflowapp.com</div>
-      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-26a · admin พร้อมใช้</div>
+      <div style="margin-top:6px;text-align:center;font-size:10px;color:#cfd6de;letter-spacing:.04em;">v.2026-12-26b · admin พร้อมใช้</div>
     </div>
   </div>
   </sc-if>
@@ -398,7 +398,7 @@
         <span style="font-size:11px;color:#7c90a4;">{{ syncText }}</span>
         <button onClick="{{ onSync }}" style="margin-left:auto;background:none;border:none;color:#6b8299;font-size:15px;cursor:pointer;padding:0;line-height:1;" title="รีเฟรชข้อมูล">↻</button>
       </div>
-      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-26a</div>
+      <div style="font-size:10px;color:#5b6f83;letter-spacing:.03em;margin-top:6px;">v.2026-12-26b</div>
       <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ false }}">
         <button onClick="{{ onFlushPending }}" title="มีข้อมูลที่ยังไม่ขึ้น cloud — แตะเพื่อดันขึ้นทันที" style="margin-top:7px;width:100%;display:flex;align-items:center;gap:6px;background:rgba(240,120,90,.14);border:1px solid rgba(240,120,90,.4);border-radius:8px;color:#f0a58e;font-size:11px;padding:7px 9px;cursor:pointer;text-align:left;line-height:1.35;">⚠️ ยังไม่ขึ้น cloud: {{ pendingCount }} รายการ — แตะเพื่อดันขึ้น</button>
       </sc-if>
@@ -9824,6 +9824,9 @@ function lfCoaFromRows(rows){
 const _lfNorm=s=>String(s==null?'':s).replace(/\s+/g,' ').trim().replace(/^หัก\s+/,'').replace(/^-\s*(.*?)\s*-$/,'$1');
 const _lfNum=v=>{if(typeof v==='number')return v;const s=String(v==null?'':v).trim();if(!s)return null;const neg=/^\(.*\)$/.test(s)||/^-/.test(s);const n=parseFloat(s.replace(/[(),\s-]/g,''));return isNaN(n)?null:(neg?-n:n);};
 const _lfR2=n=>Math.round(n*100)/100;
+// ★ v.2026-12-26b: ปัดเงิน 2 ตำแหน่ง — ทศนิยมตำแหน่งที่ 3 เป็น 5 ขึ้นไปปัดขึ้น ต่ำกว่า 5 คงยอด
+//   Math.round(x*100) เฉยๆ พลาดตอนลงท้าย 5 พอดี เพราะเลขในเครื่องเก็บเป็น ...4999999 → ตัดเศษเพี้ยนทิ้งก่อนปัด
+const _lfR2Up=n=>Math.round(Number(((Number(n)||0)*100).toFixed(4)))/100;
 // หัวข้อในงบ → หมวดบัญชีที่อยู่ใต้หัวข้อนั้น (ใช้ตัดสินชื่อซ้ำ)
 const LF_STMT_SECT={'รายได้จากการดำเนินงาน':['09','18'],'ค่าใช้จ่ายในการดำเนินงาน':['11'],'รายได้อื่น':['10'],'ค่าใช้จ่ายอื่น':['13'],
   'สินทรัพย์หมุนเวียน':['01'],'ที่ดิน อาคารและอุปกรณ์':['03','15'],'สินทรัพย์อื่น':['04'],'หนี้สินหมุนเวียน':['05'],'หนี้สินระยะยาว':['06'],'ส่วนของผู้ถือหุ้น':['08']};
@@ -15732,7 +15735,15 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   }
   // เที่ยวที่ผูกหลายบิล → แยกเป็นบรรทัดละ 1 บิล (น้ำหนัก/เงิน ตามบิล)
   // legacy=true → ยอดแบบเดิม (โยนเศษสตางค์ไปบิลหนักสุด) ใช้เป็นสัดส่วนแบ่ง AP เท่านั้น ให้ยอด AP ที่ส่งไปแล้วไม่ขยับ
+  // บิลที่ออกใบแจ้งหนี้ไปก่อนวิธีปัดเศษใหม่ (ไม่มีตรา r2) คงยอดเดิม พิมพ์ซ้ำต้องได้เท่าเดิม
   _blLines(j,legacy){
+    const old=this._blLinesCalc(j,true);if(legacy)return old;
+    const now=this._blLinesCalc(j,false);
+    const bm=(j.billLines&&typeof j.billLines==='object')?j.billLines:{};
+    return now.map((l,i)=>(this._blLineInv(j,l)&&!(bm[String(l.bill||'').trim()]||{}).r2)?old[i]:l);
+  }
+  _blLinesCalc(j,legacy){
+    const R=legacy?_lfR2:_lfR2Up;
     const wRaw=parseFloat(j.weight)||0,rev=parseFloat(j.revenue)||0;
     const w=this._billWeight(j);            // ไม่ต่ำกว่าขั้นต่ำตามข้อตกลงลูกค้า
     // ราคา/หน่วยที่พิมพ์ = เรทรวมต่อตัน (ฐาน + บวกน้ำหนัก + บวกอื่นๆ) ตรงกับที่หน้าต่างใบงานเรียก "เรทรวม"
@@ -15744,8 +15755,10 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     const _atNote=_at?('+'+_LFB2(_at)+'/เที่ยว'):'';
     const ships=(j.shipments||[]).filter(s=>s&&String(s.bill||'').trim());
     if(ships.length<2){const r1=_effTon||parseFloat(j.ratePerTon)||(wRaw?(rev-_at)/wRaw:0);
+      // ใบเก่าที่บันทึกค่าขนส่งไว้ขาด 1 สตางค์เพราะปัดพลาด → ใช้ยอดที่ปัดถูก (ต่างเกินนั้น = คนกรอกเอง ไม่แตะ)
+      const _c=R(w*r1+_at);const _fix=!legacy&&_effTon>0&&w>0&&Math.abs(_c-rev)<0.0101;
       return [{bill:j.deliveryNo||j.jobNo||'',origin:j.origin||'',dest:this._blDest(j),w:w,
-        rev:(w!==wRaw)?Math.round((w*r1+_at)*100)/100:rev,rate:r1,note:_atNote}];}
+        rev:(w!==wRaw||_fix)?_c:rev,rate:r1,note:_atNote}];}
     const tw=ships.reduce((a,s)=>a+(parseFloat(s.weight)||0),0)||wRaw;
     const rate=_effTon||parseFloat(j.ratePerTon)||(tw?(rev-_at)/tw:0);
     // ★ ลูกค้าที่ตั้งขั้นต่ำไว้ (เช่น ทาทา 29 ตัน) และน้ำหนักที่คิดเงิน != ผลรวมน้ำหนักรายบิล
@@ -15754,7 +15767,7 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     const _even=(this._custMinWeight(j)>0&&w>0&&Math.abs(w-tw)>0.0005);
     const _avg=_even?(Math.round((w/ships.length)*1000)/1000):0;
     const lines=ships.map(s=>{const sw=_even?_avg:(parseFloat(s.weight)||0);
-      return {bill:String(s.bill||'').trim(),origin:s.origin||j.origin||'',dest:this._blDest(j,s),w:sw,rev:Math.round(sw*rate*100)/100,rate:rate};});
+      return {bill:String(s.bill||'').trim(),origin:s.origin||j.origin||'',dest:this._blDest(j,s),w:sw,rev:R(sw*rate),rate:rate};});
     // โหมดเฉลี่ยตามขั้นต่ำ: ปล่อยให้ทุกบรรทัด = น้ำหนัก x เรท ตรงๆ ไม่ปรับเศษกลับ
     // (ยอดรวมใบจะเท่ากับ น้ำหนักขั้นต่ำ x เรท ซึ่งคือยอดที่ตกลงกับลูกค้าอยู่แล้ว)
     if(_at&&lines.length){lines[0].rev=Math.round((lines[0].rev+_at)*100)/100;lines[0].note=_atNote;}
@@ -15762,11 +15775,8 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
     if(diff){let k=0;lines.forEach((l,i)=>{if(l.w>lines[k].w)k=i;});
       // ★ v.2026-12-26a: ต่างแค่เศษปัดสตางค์ → ไม่โยนไปบิลไหน ทุกบิล = น้ำหนัก x เรท ปัด 2 ตำแหน่งตรงๆ
       //   (เดิม 21.578 x 419 = 9,041.182 แต่ขึ้น 9,041.19 เพราะรับเศษของทั้งเที่ยว)
-      //   ยกเว้นบิลที่ออกใบแจ้งหนี้ไปก่อนเวอร์ชันนี้ (ไม่มีตรา r2) คงยอดเดิม พิมพ์ซ้ำต้องได้เท่าเดิม
-      const _tiny=_effTon>0&&Math.abs(diff)<=0.005*(lines.length+1)+1e-9;
-      const _bm=(j.billLines&&typeof j.billLines==='object')?(j.billLines[lines[k].bill]||{}):{};
-      const _oldInv=!!this._blLineInv(j,lines[k])&&!_bm.r2;
-      if(legacy||!_tiny||_oldInv)lines[k].rev=Math.round((lines[k].rev+diff)*100)/100;}
+      const _tiny=_effTon>0&&Math.abs(diff)<=0.005*(lines.length+2)+1e-9;
+      if(legacy||!_tiny)lines[k].rev=Math.round((lines[k].rev+diff)*100)/100;}
     return lines;
   }
   blDestDraft=(id,k,v)=>this.setState(s=>{const m={...(s.billDestDraft||{})};const key=String(id);m[key]={...(m[key]||{}),[k]:v};return{billDestDraft:m};});
@@ -16476,8 +16486,8 @@ const p=s.slice(0,10).split('-');if(p.length!==3)return null;if(+p[0]<=0||+p[1]<
   calcRevenue(j){const eff=(parseFloat(j&&j.ratePerTon)||0)+(parseFloat(j&&j.rateAddWeight)||0)+(parseFloat(j&&j.rateAddOther)||0);
     const _at=parseFloat(j&&j.rateAddTrip)||0;   // บวกอื่นๆ/เที่ยว = ก้อนเดียวต่อเที่ยว ไม่คูณน้ำหนัก
     if(eff<=0)return _at>0?String(Math.round(_at*100)/100):'';
-    if(this.jobRateBasis(j)==='trip')return String(Math.round((eff+_at)*100)/100);
-    const w=this._billWeight(j);return String(Math.round((w*eff+_at)*100)/100);}
+    if(this.jobRateBasis(j)==='trip')return String(_lfR2Up(eff+_at));
+    const w=this._billWeight(j);return String(_lfR2Up(w*eff+_at));}
   setSettleRateField=(field,val)=>this.setState(s=>{const d={...s.settleDraft,[field]:val};d.revenue=this.calcRevenue(d);return{settleDraft:d};});
   addSubDeduction=()=>this.setState(s=>{const d=s.settleDraft||{};const list=(d.subDeductions||[]).slice();list.push({label:'',amount:''});return{settleDraft:{...d,subDeductions:list}};});
   setSubDeduction=(i,field,val)=>this.setState(s=>{const d=s.settleDraft||{};const list=(d.subDeductions||[]).slice();list[i]={...(list[i]||{label:'',amount:''}),[field]:val};return{settleDraft:{...d,subDeductions:list}};});
